@@ -22,18 +22,16 @@ button{background:#1877f2;color:white;border:none;font-weight:bold}
 <p style="color:#666;margin:0 0 15px 0">Connect • Chat • Play</p>
 </div>
 
-<!-- PAGE 1 - LOGIN ONLY FIRST -->
 <div class="card" id="authSection">
 <h3>Login / Sign Up</h3>
-<input id="name" placeholder="Name (for Sign Up)">
-<input id="email" placeholder="Email">
-<input id="password" type="password" placeholder="Password">
+<input id="signupName" placeholder="Name (for Sign Up)">
+<input id="signupEmail" placeholder="Email">
+<input id="signupPassword" type="password" placeholder="Password">
 <button onclick="signup()">Sign Up</button>
 <button onclick="login()">Login</button>
 <p id="authMsg"></p>
 </div>
 
-<!-- PAGES 2,3,4 - HIDDEN UNTIL LOGIN -->
 <div id="appSection" style="display:none">
 <div class="card">
 <p>Welcome, <b id="welcomeName"></b>! <button onclick="logout()" style="background:red;width:auto;padding:5px 10px">Logout</button></p>
@@ -54,9 +52,9 @@ button{background:#1877f2;color:white;border:none;font-weight:bold}
 
 <div id="chat" style="display:none">
 <h3>Send Message</h3>
-<input id="from" placeholder="From">
-<input id="to" placeholder="To">
-<input id="msg" placeholder="Message">
+<input id="fromInput" placeholder="From">
+<input id="toInput" placeholder="To">
+<input id="msgInput" placeholder="Message">
 <button onclick="sendMsg()">Send</button>
 <div id="msgs"></div>
 </div>
@@ -75,67 +73,3 @@ button{background:#1877f2;color:white;border:none;font-weight:bold}
 </div>
 
 <script>
-const API = "https://connect-world-backend-production.up.railway.app";
-let currentUser = "";
-
-function showApp(userName){
-  document.getElementById('authSection').style.display='none';
-  document.getElementById('appSection').style.display='block';
-  document.getElementById('welcomeName').innerText=userName;
-  document.getElementById('postUser').value=userName;
-  document.getElementById('from').value=userName;
-  document.getElementById('gUser').value=userName;
-  loadPosts();
-}
-function logout(){
-  document.getElementById('authSection').style.display='block';
-  document.getElementById('appSection').style.display='none';
-  document.getElementById('authMsg').innerText='Logged out';
-}
-function showTab(tab, btn){
- document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
- btn.classList.add('active');
- document.getElementById('feed').style.display = tab=='feed'?'block':'none';
- document.getElementById('chat').style.display = tab=='chat'?'block':'none';
- document.getElementById('games').style.display = tab=='games'?'block':'none';
- if(tab=='feed') loadPosts();
- if(tab=='chat') loadMsgs();
- if(tab=='games') loadBoard();
-}
-async function signup(){
- const res = await fetch(API+'/api/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name.value,email:email.value,password:password.value})});
- const d = await res.json(); document.getElementById('authMsg').innerText = d.message;
- if(d.success){ currentUser=d.user.name; showApp(currentUser); }
-}
-async function login(){
- const res = await fetch(API+'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.value,password:password.value})});
- const d = await res.json(); document.getElementById('authMsg').innerText = d.message;
- if(d.success){ currentUser=d.user.name; showApp(currentUser); }
-}
-async function loadPosts(){
- const res = await fetch(API+'/api/posts'); const data = await res.json();
- document.getElementById('posts').innerHTML = data.map(p=>`<div class="post"><b>${p.user}</b><br>${p.caption}</div>`).join('');
-}
-async function createPost(){
- await fetch(API+'/api/posts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user:postUser.value,caption:postText.value})});
- postText.value=''; loadPosts();
-}
-async function loadMsgs(){
- const res = await fetch(API+'/api/messages'); const data = await res.json();
- document.getElementById('msgs').innerHTML = data.map(m=>`<div class="post"><b>${m.from} → ${m.to}:</b> ${m.text}</div>`).join('');
-}
-async function sendMsg(){
- await fetch(API+'/api/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({from:from.value,to:to.value,text:msg.value})});
- msg.value=''; loadMsgs();
-}
-async function saveScore(){
- await fetch(API+'/api/games/score',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user:gUser.value,game:gGame.value,score:Number(gScore.value)})});
- loadBoard();
-}
-async function loadBoard(){
- const res = await fetch(API+'/api/games/leaderboard'); const data = await res.json();
- document.getElementById('board').innerHTML = data.map((s,i)=>`<div class="post">#${i+1} <b>${s.user}</b> - ${s.game} : ${s.score}</div>`).join('');
-}
-</script>
-</body>
-</html>
