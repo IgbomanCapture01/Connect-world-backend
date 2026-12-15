@@ -7,8 +7,8 @@ let posts = [
   { id: 1, user: 'alex', caption: 'Hello Connect World!' }
 ];
 let messages = [];
+let gameScores = [];
 
-// HOME
 app.get('/', (req, res) => {
   res.send('Connect World Backend is running!');
 });
@@ -38,12 +38,10 @@ app.post('/api/login', (req, res) => {
   res.json({ success: true, message: 'Login successful!', user: { id: user.id, name: user.name, email: user.email } });
 });
 
-// GET POSTS
+// POSTS
 app.get('/api/posts', (req, res) => {
   res.json(posts);
 });
-
-// CREATE POST
 app.post('/api/posts', (req, res) => {
   const { user, caption } = req.body;
   if (!user || !caption) {
@@ -54,12 +52,10 @@ app.post('/api/posts', (req, res) => {
   res.json({ success: true, message: 'Post created!', post: newPost });
 });
 
-// GET CHAT MESSAGES
+// CHAT
 app.get('/api/messages', (req, res) => {
   res.json(messages);
 });
-
-// SEND CHAT MESSAGE
 app.post('/api/messages', (req, res) => {
   const { from, to, text } = req.body;
   if (!from || !to || !text) {
@@ -68,6 +64,23 @@ app.post('/api/messages', (req, res) => {
   const newMessage = { id: messages.length + 1, from, to, text, time: new Date().toString() };
   messages.push(newMessage);
   res.json({ success: true, message: 'Message sent!', chat: newMessage });
+});
+
+// GAMES - SAVE SCORE
+app.post('/api/games/score', (req, res) => {
+  const { user, game, score } = req.body;
+  if (!user || !game || score === undefined) {
+    return res.json({ success: false, message: 'User, game and score needed' });
+  }
+  const newScore = { id: gameScores.length + 1, user, game, score, time: new Date().toString() };
+  gameScores.push(newScore);
+  res.json({ success: true, message: 'Score saved!', score: newScore });
+});
+
+// GAMES - LEADERBOARD
+app.get('/api/games/leaderboard', (req, res) => {
+  const sorted = [...gameScores].sort((a, b) => b.score - a.score);
+  res.json(sorted.slice(0, 10));
 });
 
 const PORT = process.env.PORT || 3000;
