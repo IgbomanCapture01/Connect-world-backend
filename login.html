@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VibeLoop - Login</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    min-height:100vh;
+    font-family:Arial, sans-serif;
+    background: linear-gradient(180deg, #A855F7 0%, #7C3AED 35%, #6366F1 70%, #2563EB 100%);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    color:white;
+  }
+  h1{font-size:48px;font-weight:800;text-align:center}
+  .sub{margin:10px 0 25px 0;font-size:16px;font-weight:600;opacity:0.9;text-align:center}
+  .card{
+    width:100%;max-width:360px;
+    background:white;
+    border-radius:22px;
+    padding:22px;
+    color:#111;
+    box-shadow:0 10px 30px rgba(0,0,0,0.25);
+  }
+  .card h2{font-size:22px;margin-bottom:5px}
+  .card p{font-size:13px;color:#666;margin-bottom:15px}
+  input{
+    width:100%;padding:13px;margin:7px 0;
+    border-radius:12px;border:1px solid #ddd;
+    font-size:15px;outline:none;
+  }
+  input:focus{border-color:#7C3AED}
+  .login-btn{
+    width:100%;padding:14px;margin-top:12px;
+    border:none;border-radius:12px;
+    background: linear-gradient(90deg,#A855F7,#2563EB);
+    color:white;font-size:16px;font-weight:800;
+  }
+  .link{margin-top:14px;text-align:center;font-size:14px;color:#555}
+  .link a{color:#7C3AED;font-weight:800;text-decoration:none}
+</style>
+</head>
+<body>
+
+  <h1>VibeLoop</h1>
+  <div class="sub">Welcome back, let's vibe again</div>
+
+  <div class="card">
+    <h2>Login</h2>
+    <p>Login to continue to your feed</p>
+    <input id="loginEmail" type="email" placeholder="Email">
+    <input id="loginPassword" type="password" placeholder="Password">
+    <button class="login-btn" id="loginBtn">Login</button>
+    <p id="loginMsg" style="text-align:center;margin-top:10px;font-size:14px;color:#7C3AED"></p>
+    <div class="link">Don't have an account? <a href="signup.html">Create Account</a></div>
+  </div>
+
+<script>
+  document.getElementById('loginBtn').addEventListener('click', function(){
+    var email = document.getElementById('loginEmail').value;
+    var pass = document.getElementById('loginPassword').value;
+    if(!email || !pass){
+      document.getElementById('loginMsg').innerText = "Please fill all fields";
+      return;
+    }
+    document.getElementById('loginMsg').innerText = "Login successful! Going to Home...";
+    setTimeout(function(){
+      window.location.href = "home.html";
+    }, 1000);
+  });
+</script>
+
+</body>
+</html>
