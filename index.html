@@ -17,9 +17,9 @@ button{background:#1877f2;color:white;border:none;font-weight:bold}
 </head>
 <body>
 <div style="text-align:center">
-<div style="width:80px;height:80px;background:#1877f2;color:white;font-size:45px;line-height:80px;border-radius:50%;margin:0 auto;box-shadow:0 2px 5px #aaa">🌍</div>
-<h1 style="margin:5px 0 0 0">Connect World</h1>
-<p style="color:#666;margin:0 0 15px 0">Connect • Chat • Play</p>
+<div style="width:80px;height:80px;background:#1877f2;color:white;font-size:45px;line-height:80px;border-radius:50%;margin:0 auto">🌍</div>
+<h1>Connect World</h1>
+<p>Connect • Chat • Play</p>
 </div>
 
 <div class="card" id="authSection">
@@ -27,49 +27,114 @@ button{background:#1877f2;color:white;border:none;font-weight:bold}
 <input id="signupName" placeholder="Name (for Sign Up)">
 <input id="signupEmail" placeholder="Email">
 <input id="signupPassword" type="password" placeholder="Password">
-<button onclick="signup()">Sign Up</button>
-<button onclick="login()">Login</button>
+<button id="signupBtn">Sign Up</button>
+<button id="loginBtn">Login</button>
 <p id="authMsg"></p>
 </div>
 
 <div id="appSection" style="display:none">
 <div class="card">
-<p>Welcome, <b id="welcomeName"></b>! <button onclick="logout()" style="background:red;width:auto;padding:5px 10px">Logout</button></p>
+<p>Welcome, <b id="welcomeName"></b>! <button id="logoutBtn" style="background:red;width:auto">Logout</button></p>
 <div class="tabs">
-<button class="active" onclick="showTab('feed',this)">Feed</button>
-<button onclick="showTab('chat',this)">Chat</button>
-<button onclick="showTab('games',this)">Games</button>
+<button class="active" data-tab="feed">Feed</button>
+<button data-tab="chat">Chat</button>
+<button data-tab="games">Games</button>
 </div>
-
 <div id="feed">
 <h3>Create Post</h3>
 <input id="postUser" placeholder="Your Name">
 <input id="postText" placeholder="What's on your mind?">
-<button onclick="createPost()">Post</button>
+<button id="postBtn">Post</button>
 <h3>Posts</h3>
 <div id="posts"></div>
 </div>
-
 <div id="chat" style="display:none">
 <h3>Send Message</h3>
 <input id="fromInput" placeholder="From">
 <input id="toInput" placeholder="To">
 <input id="msgInput" placeholder="Message">
-<button onclick="sendMsg()">Send</button>
+<button id="sendBtn">Send</button>
 <div id="msgs"></div>
 </div>
-
 <div id="games" style="display:none">
 <h3>Save Game Score</h3>
 <input id="gUser" placeholder="Your Name">
-<input id="gGame" placeholder="Game Name e.g Snake">
+<input id="gGame" placeholder="Game Name">
 <input id="gScore" type="number" placeholder="Score">
-<button onclick="saveScore()">Save Score</button>
+<button id="scoreBtn">Save Score</button>
 <h3>Leaderboard 🏆</h3>
 <div id="board"></div>
 </div>
-
 </div>
 </div>
 
 <script>
+const API = "https://connect-world-backend-production.up.railway.app";
+function get(id){ return document.getElementById(id).value; }
+function showApp(userName){
+  document.getElementById('authSection').style.display='none';
+  document.getElementById('appSection').style.display='block';
+  document.getElementById('welcomeName').innerText=userName;
+  document.getElementById('postUser').value=userName;
+  document.getElementById('fromInput').value=userName;
+  document.getElementById('gUser').value=userName;
+  loadPosts();
+}
+document.getElementById('signupBtn').addEventListener('click', async function(){
+  alert('Sign Up button clicked!');
+  const res = await fetch(API+'/api/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:get('signupName'),email:get('signupEmail'),password:get('signupPassword')})});
+  const d = await res.json();
+  document.getElementById('authMsg').innerText = d.message;
+  if(d.success){ showApp(d.user.name); }
+});
+document.getElementById('loginBtn').addEventListener('click', async function(){
+  alert('Login button clicked!');
+  const res = await fetch(API+'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:get('signupEmail'),password:get('signupPassword')})});
+  const d = await res.json();
+  document.getElementById('authMsg').innerText = d.message;
+  if(d.success){ showApp(d.user.name); }
+});
+document.getElementById('logoutBtn').addEventListener('click', function(){
+  document.getElementById('authSection').style.display='block';
+  document.getElementById('appSection').style.display='none';
+});
+document.querySelectorAll('.tabs button').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const tab = btn.getAttribute('data-tab');
+    document.getElementById('feed').style.display = tab=='feed'?'block':'none';
+    document.getElementById('chat').style.display = tab=='chat'?'block':'none';
+    document.getElementById('games').style.display = tab=='games'?'block':'none';
+    if(tab=='feed') loadPosts();
+    if(tab=='chat') loadMsgs();
+    if(tab=='games') loadBoard();
+  });
+});
+document.getElementById('postBtn').addEventListener('click', async function(){
+  await fetch(API+'/api/posts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user:get('postUser'),caption:get('postText')})});
+  document.getElementById('postText').value=''; loadPosts();
+});
+document.getElementById('sendBtn').addEventListener('click', async function(){
+  await fetch(API+'/api/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({from:get('fromInput'),to:get('toInput'),text:get('msgInput')})});
+  document.getElementById('msgInput').value=''; loadMsgs();
+});
+document.getElementById('scoreBtn').addEventListener('click', async function(){
+  await fetch(API+'/api/games/score',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user:get('gUser'),game:get('gGame'),score:Number(get('gScore'))})});
+  loadBoard();
+});
+async function loadPosts(){
+  const res = await fetch(API+'/api/posts'); const data = await res.json();
+  document.getElementById('posts').innerHTML = data.map(p=>`<div class="post"><b>${p.user}</b><br>${p.caption}</div>`).join('');
+}
+async function loadMsgs(){
+  const res = await fetch(API+'/api/messages'); const data = await res.json();
+  document.getElementById('msgs').innerHTML = data.map(m=>`<div class="post"><b>${m.from} → ${m.to}:</b> ${m.text}</div>`).join('');
+}
+async function loadBoard(){
+  const res = await fetch(API+'/api/games/leaderboard'); const data = await res.json();
+  document.getElementById('board').innerHTML = data.map((s,i)=>`<div class="post">#${i+1} <b>${s.user}</b> - ${s.game} : ${s.score}</div>`).join('');
+}
+</script>
+</body>
+</html>
