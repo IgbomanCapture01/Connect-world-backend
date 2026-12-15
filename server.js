@@ -2,9 +2,13 @@ const express = require('express');
 const app = express();
 app.use(express.json());
 
-// Temporary users storage - later we will use a real database
 let users = [];
+let posts = [
+  { id: 1, user: 'alex', caption: 'Hello Connect World!' }
+];
+let messages = [];
 
+// HOME
 app.get('/', (req, res) => {
   res.send('Connect World Backend is running!');
 });
@@ -12,39 +16,58 @@ app.get('/', (req, res) => {
 // SIGN UP
 app.post('/api/signup', (req, res) => {
   const { name, email, password } = req.body;
-
   if (!name || !email || !password) {
     return res.json({ success: false, message: 'Please fill all fields' });
   }
-
   const existing = users.find(u => u.email === email);
   if (existing) {
     return res.json({ success: false, message: 'Email already exists' });
   }
-
   const newUser = { id: users.length + 1, name, email, password };
   users.push(newUser);
-
   res.json({ success: true, message: 'Account created!', user: { id: newUser.id, name, email } });
 });
 
 // LOGIN
 app.post('/api/login', (req, res) => {
   const { email, password } = req.body;
-
   const user = users.find(u => u.email === email && u.password === password);
   if (!user) {
     return res.json({ success: false, message: 'Wrong email or password' });
   }
-
   res.json({ success: true, message: 'Login successful!', user: { id: user.id, name: user.name, email: user.email } });
 });
 
-// POSTS
+// GET POSTS
 app.get('/api/posts', (req, res) => {
-  res.json([
-    { id: 1, user: 'alex', caption: 'Hello Connect World!' }
-  ]);
+  res.json(posts);
+});
+
+// CREATE POST
+app.post('/api/posts', (req, res) => {
+  const { user, caption } = req.body;
+  if (!user || !caption) {
+    return res.json({ success: false, message: 'User and caption needed' });
+  }
+  const newPost = { id: posts.length + 1, user, caption, likes: 0, time: new Date().toString() };
+  posts.push(newPost);
+  res.json({ success: true, message: 'Post created!', post: newPost });
+});
+
+// GET CHAT MESSAGES
+app.get('/api/messages', (req, res) => {
+  res.json(messages);
+});
+
+// SEND CHAT MESSAGE
+app.post('/api/messages', (req, res) => {
+  const { from, to, text } = req.body;
+  if (!from || !to || !text) {
+    return res.json({ success: false, message: 'From, To and Text needed' });
+  }
+  const newMessage = { id: messages.length + 1, from, to, text, time: new Date().toString() };
+  messages.push(newMessage);
+  res.json({ success: true, message: 'Message sent!', chat: newMessage });
 });
 
 const PORT = process.env.PORT || 3000;
