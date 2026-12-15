@@ -18,7 +18,8 @@ button{background:#1877f2;color:white;border:none;font-weight:bold}
 <body>
 <h1>🌍 Connect World</h1>
 
-<div class="card">
+<!-- PAGE 1 - LOGIN ONLY FIRST -->
+<div class="card" id="authSection">
 <h3>Login / Sign Up</h3>
 <input id="name" placeholder="Name (for Sign Up)">
 <input id="email" placeholder="Email">
@@ -28,7 +29,10 @@ button{background:#1877f2;color:white;border:none;font-weight:bold}
 <p id="authMsg"></p>
 </div>
 
+<!-- PAGES 2,3,4 - HIDDEN UNTIL LOGIN -->
+<div id="appSection" style="display:none">
 <div class="card">
+<p>Welcome, <b id="welcomeName"></b>! <button onclick="logout()" style="background:red;width:auto;padding:5px 10px">Logout</button></p>
 <div class="tabs">
 <button class="active" onclick="showTab('feed',this)">Feed</button>
 <button onclick="showTab('chat',this)">Chat</button>
@@ -64,11 +68,26 @@ button{background:#1877f2;color:white;border:none;font-weight:bold}
 </div>
 
 </div>
+</div>
 
 <script>
 const API = "https://connect-world-backend-production.up.railway.app";
-let currentUser = "alex";
+let currentUser = "";
 
+function showApp(userName){
+  document.getElementById('authSection').style.display='none';
+  document.getElementById('appSection').style.display='block';
+  document.getElementById('welcomeName').innerText=userName;
+  document.getElementById('postUser').value=userName;
+  document.getElementById('from').value=userName;
+  document.getElementById('gUser').value=userName;
+  loadPosts();
+}
+function logout(){
+  document.getElementById('authSection').style.display='block';
+  document.getElementById('appSection').style.display='none';
+  document.getElementById('authMsg').innerText='Logged out';
+}
 function showTab(tab, btn){
  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
  btn.classList.add('active');
@@ -79,14 +98,15 @@ function showTab(tab, btn){
  if(tab=='chat') loadMsgs();
  if(tab=='games') loadBoard();
 }
-
 async function signup(){
  const res = await fetch(API+'/api/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name.value,email:email.value,password:password.value})});
  const d = await res.json(); document.getElementById('authMsg').innerText = d.message;
+ if(d.success){ currentUser=d.user.name; showApp(currentUser); }
 }
 async function login(){
  const res = await fetch(API+'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.value,password:password.value})});
- const d = await res.json(); document.getElementById('authMsg').innerText = d.message; if(d.success){currentUser=d.user.name; document.getElementById('postUser').value=currentUser;}
+ const d = await res.json(); document.getElementById('authMsg').innerText = d.message;
+ if(d.success){ currentUser=d.user.name; showApp(currentUser); }
 }
 async function loadPosts(){
  const res = await fetch(API+'/api/posts'); const data = await res.json();
@@ -112,7 +132,6 @@ async function loadBoard(){
  const res = await fetch(API+'/api/games/leaderboard'); const data = await res.json();
  document.getElementById('board').innerHTML = data.map((s,i)=>`<div class="post">#${i+1} <b>${s.user}</b> - ${s.game} : ${s.score}</div>`).join('');
 }
-loadPosts();
 </script>
 </body>
 </html>
