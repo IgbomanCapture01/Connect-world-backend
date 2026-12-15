@@ -1,6 +1,8 @@
 const express = require('express');
+const path = require('path');
 const app = express();
 app.use(express.json());
+app.use(express.static(__dirname));
 
 let users = [];
 let posts = [
@@ -9,8 +11,9 @@ let posts = [
 let messages = [];
 let gameScores = [];
 
+// HOME - SHOW THE APP
 app.get('/', (req, res) => {
-  res.send('Connect World Backend is running!');
+  res.sendFile(path.join(__dirname, 'index.html'));
 });
 
 // SIGN UP
@@ -66,7 +69,7 @@ app.post('/api/messages', (req, res) => {
   res.json({ success: true, message: 'Message sent!', chat: newMessage });
 });
 
-// GAMES - SAVE SCORE
+// GAMES
 app.post('/api/games/score', (req, res) => {
   const { user, game, score } = req.body;
   if (!user || !game || score === undefined) {
@@ -76,8 +79,6 @@ app.post('/api/games/score', (req, res) => {
   gameScores.push(newScore);
   res.json({ success: true, message: 'Score saved!', score: newScore });
 });
-
-// GAMES - LEADERBOARD
 app.get('/api/games/leaderboard', (req, res) => {
   const sorted = [...gameScores].sort((a, b) => b.score - a.score);
   res.json(sorted.slice(0, 10));
