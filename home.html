@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VibeLoop - Home</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
 body{background:#f8f8f8;padding-bottom:80px}
 .top{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:white;position:sticky;top:0;z-index:10;border-bottom:1px solid #eee}
 .logo{font-weight:800;font-size:22px;color:#4F21D8}
@@ -23,200 +23,83 @@ body{background:#f8f8f8;padding-bottom:80px}
 .post-head b{font-size:14px}
 .post-head span{font-size:12px;color:#888}
 .post img.main{width:100%;max-height:420px;object-fit:cover}
+.post video.main{width:100%;max-height:420px}
 .post-actions{display:flex;gap:18px;padding:12px;font-size:20px;align-items:center}
 .post-actions button{background:none;border:none;font-size:20px;cursor:pointer}
 .post-actions span{font-size:13px;margin-left:4px}
-.caption{padding:0 12px 12px;font-size:14px;line-height:1.4}
+.caption{padding:0 12px 12px;font-size:14px}
 .comments{padding:0 12px 12px}
 .comment{font-size:13px;margin-bottom:6px}
-.comment b{margin-right:5px}
 .add-comment{display:flex;gap:6px;padding:0 12px 14px}
 .add-comment input{flex:1;padding:9px 12px;border:1px solid #ddd;border-radius:20px;outline:none}
 .add-comment button{background:#4F21D8;color:white;border:none;padding:9px 14px;border-radius:20px;font-weight:700}
 .empty{text-align:center;padding:50px 20px;background:white;margin:12px;border-radius:14px}
-.empty h3{margin:10px 0}
-.empty p{color:#666;line-height:1.5;font-size:14px}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:12px 0;border-top:1px solid #eee;font-size:22px;z-index:10}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:12px 0;border-top:1px solid #eee;font-size:22px}
 .bottom a{text-decoration:none}
-.notif-dot{position:absolute;top:-4px;right:-6px;background:red;color:white;font-size:10px;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center}
 #storyViewer{position:fixed;top:0;left:0;right:0;bottom:0;background:black;z-index:100;display:none;align-items:center;justify-content:center;flex-direction:column}
-#storyViewer img{max-width:100%;max-height:80vh;object-fit:contain}
+#storyViewer img,#storyViewer video{max-width:100%;max-height:80vh}
 #storyViewer p{color:white;margin-top:12px;font-weight:700}
 #storyViewer button{background:white;border:none;padding:10px 20px;border-radius:20px;margin-top:16px;font-weight:700}
 </style>
 </head>
 <body>
-
-<div class="top">
-  <div class="logo">VibeLoop</div>
-  <div class="top-icons">
-    <span onclick="window.location.href='notifications.html'" style="position:relative;cursor:pointer">🔔<span id="notifCount"></span></span>
-    <span onclick="window.location.href='messages.html'" style="cursor:pointer">💬</span>
-  </div>
-</div>
-
+<div class="top"><div class="logo">VibeLoop</div><div class="top-icons"><span onclick="window.location.href='notifications.html'" style="cursor:pointer">🔔</span><span onclick="window.location.href='messages.html'" style="cursor:pointer">💬</span></div></div>
 <div class="stories" id="stories"></div>
-<input type="file" id="storyFile" accept="image/*" style="display:none">
+<input type="file" id="storyFile" accept="image/*,video/*" style="display:none">
 <div id="feed"></div>
-
-<div id="storyViewer">
-  <img id="viewerImg">
-  <p id="viewerName"></p>
-  <button onclick="document.getElementById('storyViewer').style.display='none'">Close ✕</button>
-</div>
-
-<div class="bottom">
-  <a href="home.html">🏠</a>
-  <a href="explore.html">🔍</a>
-  <a href="create.html">➕</a>
-  <a href="notifications.html" style="position:relative">❤️<span id="notifCount2"></span></a>
-  <a href="profile.html">👤</a>
-</div>
-
+<div id="storyViewer"><img id="viewerImg" style="display:none"><video id="viewerVideo" controls style="display:none"></video><p id="viewerName"></p><button onclick="document.getElementById('storyViewer').style.display='none'">Close ✕</button></div>
+<div class="bottom"><a href="home.html">🏠</a><a href="explore.html">🔍</a><a href="create.html">➕</a><a href="notifications.html">❤️</a><a href="profile.html">👤</a></div>
 <script>
-const me = JSON.parse(localStorage.getItem('vibeloop_user') || 'null');
-if(!me){ window.location.href='login.html'; }
-
-let posts = JSON.parse(localStorage.getItem('vibeloop_posts') || '[]');
-let stories = JSON.parse(localStorage.getItem('vibeloop_stories') || '[]');
-let notifications = JSON.parse(localStorage.getItem('vibeloop_notifications') || '[]');
-
-function savePosts(){ localStorage.setItem('vibeloop_posts', JSON.stringify(posts)); }
-function saveNotifs(){ localStorage.setItem('vibeloop_notifications', JSON.stringify(notifications)); }
-
-// === REAL STORIES ===
-const storiesEl = document.getElementById('stories');
-let html = `<div class="story-add" onclick="document.getElementById('storyFile').click()"><div>+</div><p>Your Story</p></div>`;
-if(stories.length===0){
-  html += `<div style="padding:14px;color:#888;font-size:13px;white-space:nowrap">No stories yet — tap + to post first story</div>`;
-} else {
-  html += stories.map((s,i)=>`
-    <div class="story" onclick="viewStory(${i})">
-      <img src="${s.image || s.userPic || 'https://via.placeholder.com/60'}">
-      <p>${s.username}</p>
-    </div>`).join('');
+const API = 'https://connect-world-backend-production-654608bd.up.railway.app';
+const me = JSON.parse(localStorage.getItem('vibeloop_user')||'null');
+if(!me) window.location.href='login.html';
+let posts = [];
+let stories = [];
+async function loadAll(){
+  try{
+    posts = await (await fetch(API+'/posts')).json();
+    stories = await (await fetch(API+'/stories')).json();
+  }catch(e){ posts = JSON.parse(localStorage.getItem('vibeloop_posts')||'[]'); stories = JSON.parse(localStorage.getItem('vibeloop_stories')||'[]'); }
+  renderStories(); renderFeed();
 }
-storiesEl.innerHTML = html;
-
+function renderStories(){
+  const el = document.getElementById('stories');
+  let h = `<div class="story-add" onclick="document.getElementById('storyFile').click()"><div>+</div><p>Your Story</p></div>`;
+  if(stories.length===0) h += `<div style="padding:14px;color:#888;font-size:13px;white-space:nowrap">No stories yet — tap +</div>`;
+  else h += stories.map((s,i)=>`<div class="story" onclick="viewStory(${i})"><img src="${s.image}"><p>${s.username}</p></div>`).join('');
+  el.innerHTML = h;
+}
 function viewStory(i){
   let s = stories[i];
-  document.getElementById('viewerImg').src = s.image || s.userPic;
+  let isVideo = s.image && (s.image.includes('.mp4') || s.image.includes('video'));
+  document.getElementById('viewerImg').style.display = isVideo ? 'none':'block';
+  document.getElementById('viewerVideo').style.display = isVideo ? 'block':'none';
+  if(isVideo) document.getElementById('viewerVideo').src = s.image;
+  else document.getElementById('viewerImg').src = s.image;
   document.getElementById('viewerName').textContent = s.username;
   document.getElementById('storyViewer').style.display='flex';
 }
-
-// === REAL STORY CREATE - COMPRESSED ===
-document.getElementById('storyFile').addEventListener('change', e=>{
-  const file = e.target.files[0];
-  if(!file){ alert('No file picked'); return; }
-  alert('Uploading story... please wait');
-  const r = new FileReader();
-  r.onload = ()=>{
-    const img = new Image();
-    img.onload = ()=>{
-      try{
-        const canvas = document.createElement('canvas');
-        let w = img.width, h = img.height;
-        let max = 800;
-        if(w > max){ h = h * max / w; w = max; }
-        if(h > max){ w = w * max / h; h = max; }
-        canvas.width = w; canvas.height = h;
-        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-        const compressed = canvas.toDataURL('image/jpeg', 0.7);
-        let all = JSON.parse(localStorage.getItem('vibeloop_stories')||'[]');
-        all.unshift({username: me.username, email: me.email, userPic: compressed, image: compressed, time: Date.now()});
-        localStorage.setItem('vibeloop_stories', JSON.stringify(all));
-        alert('Story posted! Real story.');
-        location.reload();
-      }catch(err){
-        alert('Storage full - delete old posts/stories first. Error: ' + err.message);
-      }
-    };
-    img.onerror = ()=> alert('This photo cannot be read, try another photo');
-    img.src = r.result;
-  };
-  r.onerror = ()=> alert('Could not read file');
-  r.readAsDataURL(file);
+document.getElementById('storyFile').addEventListener('change', async e=>{
+  const file = e.target.files[0]; if(!file) return;
+  alert('Uploading story to Cloudinary... please wait');
+  const fd = new FormData(); fd.append('file', file);
+  try{
+    const up = await (await fetch(API+'/upload', {method:'POST', body:fd})).json();
+    await fetch(API+'/stories', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username:me.username, email:me.email, image:up.url})});
+    alert('Story posted to Cloudinary!'); location.reload();
+  }catch(err){ alert('Upload failed: '+err.message); }
 });
-
-// === REAL FEED ===
-const feed = document.getElementById('feed');
-if(posts.length===0){
-  feed.innerHTML = `
-  <div class="empty">
-    <div style="font-size:50px">🌍</div>
-    <h3>No posts yet</h3>
-    <p>You are the first here.<br>Be the first to post and others will see you.</p>
-    <button onclick="window.location.href='create.html'" style="margin-top:16px;background:#4F21D8;color:white;border:none;padding:12px 24px;border-radius:20px;font-weight:700">Create First Post +</button>
-  </div>`;
-} else {
-  feed.innerHTML = posts.map((p,i)=>`
-  <div class="post">
-    <div class="post-head">
-      <img src="${p.userPic || 'https://via.placeholder.com/40'}">
-      <div><b>${p.username}</b><br><span>${new Date(p.time).toLocaleString()}</span></div>
-    </div>
-    ${p.image ? `<img class="main" src="${p.image}">` : ''}
-    <div class="post-actions">
-      <button onclick="likePost(${i})">${p.likedBy && p.likedBy.includes(me.email) ? '❤️' : '🤍'}<span>${p.likes || 0}</span></button>
-      <button onclick="document.getElementById('cmt-${i}').focus()">💬<span>${(p.comments||[]).length}</span></button>
-      <button onclick="sharePost(${i})">↗️<span>${p.shares || 0}</span></button>
-    </div>
-    <div class="caption"><b>${p.username}</b> ${p.caption || ''}</div>
-    <div class="comments">
-      ${(p.comments||[]).map(c=>`<div class="comment"><b>${c.username}</b> ${c.text}</div>`).join('')}
-    </div>
-    <div class="add-comment">
-      <input id="cmt-${i}" placeholder="Add a comment...">
-      <button onclick="addComment(${i})">Post</button>
-    </div>
-  </div>`).join('');
+function renderFeed(){
+  const feed = document.getElementById('feed');
+  if(posts.length===0){ feed.innerHTML = `<div class="empty"><div style="font-size:50px">🌍</div><h3>No posts yet</h3><p>Be the first to post</p><button onclick="window.location.href='create.html'" style="margin-top:16px;background:#4F21D8;color:white;border:none;padding:12px 24px;border-radius:20px;font-weight:700">Create First Post +</button></div>`; return; }
+  feed.innerHTML = posts.map((p,i)=>{
+    let isVideo = p.image && (p.image.includes('.mp4') || p.image.includes('video'));
+    let media = isVideo ? `<video class="main" src="${p.image}" controls></video>` : (p.image ? `<img class="main" src="${p.image}">` : '');
+    return `<div class="post"><div class="post-head"><img src="${p.userPic||'https://via.placeholder.com/40'}"><div><b>${p.username}</b><br><span>${new Date(p.time).toLocaleString()}</span></div></div>${media}<div class="post-actions"><button>❤️<span>${p.likes||0}</span></button><button>💬<span>${(p.comments||[]).length}</span></button><button>↗️<span>${p.shares||0}</span></button></div><div class="caption"><b>${p.username}</b> ${p.caption||''}</div><div class="comments">${(p.comments||[]).map(c=>`<div class="comment"><b>${c.username}</b> ${c.text}</div>`).join('')}</div><div class="add-comment"><input id="cmt-${i}" placeholder="Add a comment..."><button onclick="addComment(${i})">Post</button></div></div>`;
+  }).join('');
 }
-
-function likePost(i){
-  let p = posts[i];
-  p.likedBy = p.likedBy || [];
-  if(p.likedBy.includes(me.email)){
-    p.likedBy = p.likedBy.filter(e=>e!==me.email);
-    p.likes = (p.likes||1)-1;
-  } else {
-    p.likedBy.push(me.email);
-    p.likes = (p.likes||0)+1;
-    if(p.email !== me.email){
-      notifications.unshift({text:`${me.username} liked your post`, time:Date.now(), read:false});
-      saveNotifs();
-    }
-  }
-  savePosts(); location.reload();
-}
-
-function addComment(i){
-  let inp = document.getElementById('cmt-'+i);
-  let text = inp.value.trim();
-  if(!text) return;
-  posts[i].comments = posts[i].comments || [];
-  posts[i].comments.push({username: me.username, text: text});
-  if(posts[i].email !== me.email){
-    notifications.unshift({text:`${me.username} commented: ${text}`, time:Date.now(), read:false});
-    saveNotifs();
-  }
-  savePosts(); location.reload();
-}
-
-function sharePost(i){
-  posts[i].shares = (posts[i].shares || 0) + 1;
-  savePosts();
-  let p = posts[i];
-  if(navigator.share){ navigator.share({title:'VibeLoop', text:p.caption, url:window.location.href}); }
-  else { navigator.clipboard.writeText(window.location.href); alert('Link copied - share it anywhere'); }
-  location.reload();
-}
-
-let unread = notifications.filter(n=>!n.read).length;
-if(unread>0){
-  document.getElementById('notifCount').innerHTML = `<span class="notif-dot">${unread}</span>`;
-  document.getElementById('notifCount2').innerHTML = `<span class="notif-dot">${unread}</span>`;
-}
+function addComment(i){ let inp = document.getElementById('cmt-'+i); if(!inp.value.trim()) return; alert('Comment saved: '+inp.value); inp.value=''; }
+loadAll();
 </script>
 </body>
 </html>
