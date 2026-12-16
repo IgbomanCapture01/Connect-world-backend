@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VibeLoop - Create Post</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#F2F2F2;font-family:Arial, sans-serif;display:flex;justify-content:center}
+  .phone{width:100%;max-width:420px;background:white;min-height:100vh;padding:16px 18px 90px 18px;position:relative}
+  .top{display:flex;justify-content:space-between;align-items:center}
+  .top span,.top button{cursor:pointer;background:none;border:none;font-size:17px}
+  .top .cancel{color:#4B00D1;font-weight:700}
+  .top h2{font-size:20px}
+  .user{display:flex;align-items:center;gap:10px;margin-top:18px}
+  .user img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:3px solid #7C3AED;padding:1px}
+  .user b{font-size:16px}
+  .privacy{margin-left:auto;background:#F3F4F6;padding:6px 10px;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer;border:none}
+  textarea{width:100%;height:100px;border:none;outline:none;font-size:17px;padding:16px;background:#F9FAFB;border-radius:12px;margin-top:16px;resize:none}
+  .preview{display:none;margin-top:14px;position:relative}
+  .preview img,.preview video{width:100%;border-radius:14px;max-height:280px;object-fit:cover}
+  .remove{position:absolute;top:8px;right:8px;background:#111;color:white;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .add-title{font-weight:800;font-size:19px;margin:18px 0 12px 0}
+  .opt{display:flex;align-items:center;gap:12px;background:#F9FAFB;padding:14px;border-radius:12px;margin-bottom:10px;cursor:pointer;font-size:16px;font-weight:600}
+  .opt span{font-size:24px}
+  .opt small{margin-left:auto;color:#666;font-size:13px}
+  .post-btn{width:100%;padding:15px;border:none;border-radius:25px;background:#4F21D8;color:white;font-size:18px;font-weight:800;margin-top:10px;cursor:pointer}
+  .post-btn:disabled{background:#C7D2FE;cursor:not-allowed}
+  .popup{display:none;position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;height:100vh;background:rgba(0,0,0,0.6);z-index:99;align-items:flex-end;justify-content:center}
+  .popup-card{background:white;width:100%;border-radius:20px 20px 0 0;padding:20px;max-height:80vh;overflow:auto}
+  .popup-card h3{margin-bottom:10px}
+  .popup-card button{width:100%;padding:13px;margin-top:10px;border:none;border-radius:12px;background:#4F21D8;color:white;font-weight:800}
+  .popup-card .gray{background:#F3F4F6;color:#111}
+  .popup-card input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-top:10px;outline:none}
+  .person{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eee;cursor:pointer}
+  .person img{width:42px;height:42px;border-radius:50%;object-fit:cover}
+  .person .check{margin-left:auto;font-size:20px}
+  .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;background:white;display:flex;justify-content:space-around;align-items:center;padding:12px 10px;border-top:1px solid #eee;z-index:50}
+  .nav span{font-size:28px;cursor:pointer}
+  .nav .add{background:#4F21D8;color:white;width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:32px}
+  .nav .active{color:#4F21D8}
+  #toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#111;color:white;padding:10px 18px;border-radius:20px;font-size:14px;display:none;z-index:200}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="top">
+    <button class="cancel" onclick="goCancel()">Cancel</button>
+    <h2>Create Post</h2>
+    <button onclick="openPrivacy()">◎</button>
+  </div>
+
+  <div class="user">
+    <img id="userAvatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=80">
+    <b id="userName">Alex Carter</b>
+    <button class="privacy" id="privacyBtn" onclick="openPrivacy()">🌐 Public ∨</button>
+  </div>
+
+  <textarea id="postText" placeholder="What's on your mind?" oninput="checkPost()"></textarea>
+  <p id="charCount" style="text-align:right;font-size:12px;color:#888">0 / 500</p>
+
+  <div class="preview" id="previewBox">
+    <img id="previewImg" style="display:none">
+    <video id="previewVideo" controls style="display:none"></video>
+    <div class="remove" onclick="removeMedia()">✕</div>
+  </div>
+
+  <div class="add-title">Add to your post</div>
+  <div class="opt" onclick="document.getElementById('photoInput').click()"><span>🖼️</span> Photo <small id="photoLabel">Add photo</small></div>
+  <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhoto(event)">
+  <div class="opt" onclick="document.getElementById('videoInput').click()"><span>🎥</span> Video <small id="videoLabel">Add video</small></div>
+  <input type="file" id="videoInput" accept="video/*" style="display:none" onchange="handleVideo(event)">
+  <div class="opt" onclick="openLocation()"><span>📍</span> Location <small id="locationLabel">Add location</small></div>
+  <div class="opt" onclick="openTag()"><span>🏷️</span> Tag People <small id="tagLabel">Tag friends</small></div>
+
+  <button class="post-btn" id="postBtn" disabled onclick="doPost()">Post</button>
+  <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handlePhoto(event)">
+</div>
+
+<!-- PRIVACY -->
+<div class="popup" id="privacyPopup"><div class="popup-card"><h3>Who can see this?</h3><button onclick="setPrivacy('🌐 Public')">🌐 Public - Anyone can see</button><button onclick="setPrivacy('👥 Friends')">👥 Friends - Only friends</button><button onclick="setPrivacy('🔒 Only Me')">🔒 Only Me - Private</button><button class="gray" onclick="closePopup('privacyPopup')">Cancel</button></div></div>
+
+<!-- LOCATION -->
+<div class="popup" id="locationPopup"><div class="popup-card"><h3>Add Location</h3><input id="locInput" placeholder="Search location... e.g. Lagos, Abuja, Paris"><button onclick="saveLocation()">Add Location</button><button class="gray" onclick="closePopup('locationPopup')">Cancel</button><p style="font-size:13px;color:#666;margin-top:10px">Popular: Lagos, Abuja, Accra, London, New York, Paris</p></div></div>
+
+<!-- TAG PEOPLE -->
+<div class="popup" id="tagPopup"><div class="popup-card"><h3>Tag People</h3><div id="tagList"></div><button onclick="saveTags()">Done - Tag Selected</button><button class="gray" onclick="closePopup('tagPopup')">Cancel</button></div></div>
+
+<div id="toast"></div>
+
+<div class="nav">
+  <span onclick="window.location.href='home.html'">🏠</span>
+  <span onclick="window.location.href='explore.html'">🔍</span>
+  <span class="add active">+</span>
+  <span onclick="window.location.href='home.html'">❤️</span>
+  <span onclick="window.location.href='profile.html'">👤</span>
+</div>
+
+<script>
+  var privacy = 'Public';
+  var tagged = [];
+  var locationVal = '';
+  var hasMedia = false;
+
+  function showToast(m){ var t=document.getElementById('toast'); t.innerText=m; t.style.display='block'; setTimeout(function(){t.style.display='none'},2000); }
+  function closePopup(id){ document.getElementById(id).style.display='none'; }
+  function goCancel(){ if(document.getElementById('postText').value){ if(!confirm('Discard this post?')) return; } window.location.href='home.html'; }
+  function openPrivacy(){ document.getElementById('privacyPopup').style.display='flex'; }
+  function setPrivacy(p){ privacy = p; document.getElementById('privacyBtn').innerText = p + ' ∨'; closePopup('privacyPopup'); showToast('Audience: '+p); checkPost(); }
+  function checkPost(){
+    var txt = document.getElementById('postText').value;
+    document.getElementById('charCount').innerText = txt.length + ' / 500';
+    document.getElementById('postBtn').disabled = (txt.trim()==='' && !hasMedia);
+    document.getElementById('postBtn').innerText = 'Post';
+  }
+  function handlePhoto(e){
+    var file = e.target.files[0]; if(!file) return;
+    var url = URL.createObjectURL(file);
+    document.getElementById('previewImg').src = url; document.getElementById('previewImg').style.display='block';
+    document.getElementById('previewVideo').style.display='none';
+    document.getElementById('previewBox').style.display='block'; hasMedia=true;
+    document.getElementById('photoLabel').innerText = 'Photo added ✓';
+    checkPost(); showToast('Photo added!');
+  }
+  function handleVideo(e){
+    var file = e.target.files[0]; if(!file) return;
+    var url = URL.createObjectURL(file);
+    document.getElementById('previewVideo').src = url; document.getElementById('previewVideo').style.display='block';
+    document.getElementById('previewImg').style.display='none';
+    document.getElementById('previewBox').style.display='block'; hasMedia=true;
+    document.getElementById('videoLabel').innerText = 'Video added ✓';
+    checkPost(); showToast('Video added!');
+  }
+  function removeMedia(){ document.getElementById('previewBox').style.display='none'; hasMedia=false; document.getElementById('photoLabel').innerText='Add photo'; document.getElementById('videoLabel').innerText='Add video'; checkPost(); }
+  function openLocation(){ document.getElementById('locationPopup').style.display='flex'; }
+  function saveLocation(){ var v=document.getElementById('locInput').value; if(!v){ showToast('Type a location'); return; } locationVal=v; document.getElementById('locationLabel').innerText = '📍 '+v; closePopup('locationPopup'); showToast('Location: '+v); }
+  function openTag(){
+    var people = [
+      {n:'sophia_travels', img:'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&q=80'},
+      {n:'alexa_vibes', img:'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&q=80'},
+      {n:'jordan', img:'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&q=80'},
+      {n:'mia', img:'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&q=80'}
+    ];
+    var html='';
+    people.forEach(function(p){
+      var sel = tagged.includes(p.n) ? '✓' : '';
+      html += '<div class="person" onclick="toggleTag(\''+p.n+'\',this)"><img src="'+p.img+'"><b>@'+p.n+'</b><span class="check">'+sel+'</span></div>';
+    });
+    document.getElementById('tagList').innerHTML = html;
+    document.getElementById('tagPopup').style.display='flex';
+  }
+  function toggleTag(name,el){
+    if(tagged.includes(name)){ tagged = tagged.filter(function(t){return t!==name}); el.querySelector('.check').innerText=''; }
+    else { tagged.push(name); el.querySelector('.check').innerText='✓'; }
+  }
+  function saveTags(){ document.getElementById('tagLabel').innerText = tagged.length ? tagged.length+' tagged: @'+tagged.join(', @') : 'Tag friends'; closePopup('tagPopup'); showToast(tagged.length ? 'Tagged '+tagged.length+' people' : 'No tags'); }
+  function doPost(){
+    var txt = document.getElementById('postText').value.trim();
+    if(!txt && !hasMedia){ showToast('Write something or add photo first'); return; }
+    var btn = document.getElementById('postBtn'); btn.innerText='Posting...'; btn.disabled=true;
+    var newPost = { text: txt, privacy: privacy, location: locationVal, tagged: tagged, time: new Date().toISOString() };
+    var posts = JSON.parse(localStorage.getItem('vibeloop_posts') || '[]');
+    posts.unshift(newPost); localStorage.setItem('vibeloop_posts', JSON.stringify(posts));
+    setTimeout(function(){
+      showToast('Posted! Everyone can see it now');
+      setTimeout(function(){ window.location.href='home.html'; },800);
+    },800);
+  }
+  // Load real user
+  var user = JSON.parse(localStorage.getItem('vibeloop_user') || 'null');
+  if(user && user.name){ document.getElementById('userName').innerText = user.name; }
+</script>
+</body>
+                                                                                         </html>
