@@ -43,7 +43,6 @@
   .notif-item{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid #eee;align-items:center}
   .notif-item img{width:40px;height:40px;border-radius:50%;object-fit:cover}
   .tiny-dot{background:#4F21D8;color:white;font-size:9px;min-width:15px;height:15px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 3px}
-  .create-box textarea{width:100%;height:90px;padding:12px;border-radius:12px;border:1px solid #ddd;outline:none;font-size:15px}
   .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;background:white;display:flex;justify-content:space-around;align-items:center;padding:12px 10px;border-top:1px solid #eee;z-index:50}
   .nav span{font-size:28px;cursor:pointer}
   .nav .add{background:#4F21D8;color:white;width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:32px}
@@ -69,6 +68,8 @@
     <div class="story" onclick="openStory('mia','https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&q=80')"><div class="story-img"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&q=80"></div><p>mia</p></div>
     <div class="story" onclick="openStory('dev','https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=800&q=80')"><div class="story-img"><img src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=200&q=80"></div><p>dev</p></div>
   </div>
+
+  <div id="myPosts"></div>
 
   <div class="post">
     <div class="post-head"><img onclick="openProfile('sophia_travels')" src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&q=80"><div><b>sophia_travels</b> <span>· 2h ago</span></div></div>
@@ -113,14 +114,12 @@
 
 <div class="popup" id="storyPopup"><div class="popup-card" style="text-align:center"><h3 id="storyName">Story</h3><img id="storyImg" style="width:100%;border-radius:14px"><p style="margin-top:10px">❤️ Reply to story...</p><button class="close" onclick="closePopup('storyPopup')">Close Story</button></div></div>
 
-<div class="popup" id="createPopup"><div class="popup-card"><h3>Create Post</h3><div class="create-box"><textarea id="newPostText" placeholder="What's on your mind? Share a vibe..."></textarea></div><button style="background:#4F21D8;color:white;border:none" onclick="createPost()">Post to Feed</button><button class="close" onclick="closePopup('createPopup')">Cancel</button></div></div>
-
 <div id="toast"></div>
 
 <div class="nav">
   <span class="active" onclick="window.scrollTo(0,0);showToast('Home')">🏠</span>
   <span onclick="window.location.href='explore.html'">🔍</span>
-  <span class="add" onclick="openCreate()">+</span>
+  <span class="add" onclick="window.location.href='create.html'">+</span>
   <span onclick="openNotif()" style="position:relative">❤️<span id="bottomBadge" style="position:absolute;top:-6px;right:-6px;background:#E11D48;color:white;font-size:9px;font-weight:800;min-width:15px;height:15px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 3px">3</span></span>
   <span onclick="window.location.href='profile.html'">👤</span>
 </div>
@@ -144,14 +143,25 @@
   function copyLink(){ navigator.clipboard.writeText('https://igbomancapture01.github.io/connect-world-backend/'); showToast('Link copied!'); closePopup('sharePopup'); }
   function closePopup(id){ document.getElementById(id).style.display='none'; }
   function openStory(name,img){ document.getElementById('storyName').innerText=name+"'s Story"; document.getElementById('storyImg').src=img; document.getElementById('storyPopup').style.display='flex'; }
-  function openCreate(){ document.getElementById('createPopup').style.display='flex'; }
-  function createPost(){ var txt=document.getElementById('newPostText').value; if(!txt){showToast('Write something first');return;} showToast('Posted! Your post is live'); closePopup('createPopup'); }
   function openProfile(name){ showToast('Opening '+name+"'s profile"); setTimeout(function(){window.location.href='profile.html'},500); }
   function toggleComments(id){ var c=document.getElementById(id); c.style.display=c.style.display==='block'?'none':'block'; }
   function postComment(inputId,listId){ var v=document.getElementById(inputId).value; if(!v){showToast('Type a comment first');return;} document.getElementById(listId).innerHTML += '<br><b>You:</b> '+v; document.getElementById(inputId).value=''; showToast('Comment posted!'); }
   var liked=false, count=1243;
   function doLike(){ var btn=document.getElementById('likeBtn'); liked=!liked; if(liked){btn.innerText='❤️';count++;showToast('Liked!')} else {btn.innerText='♡';count--;} document.getElementById('likeCount').innerText=count.toLocaleString()+' likes'; }
   function doSave(){ var b=document.getElementById('saveBtn'); if(b.innerText==='🔖'){b.innerText='📕';showToast('Saved!')} else {b.innerText='🔖';showToast('Removed from saved')} }
+  // Show YOUR posts from Create page at top of feed
+  var myPosts = JSON.parse(localStorage.getItem('vibeloop_posts') || '[]');
+  var user = JSON.parse(localStorage.getItem('vibeloop_user') || 'null');
+  var userName = (user && user.name) ? user.name : 'You';
+  if(myPosts.length > 0){
+    var html = '';
+    myPosts.forEach(function(p){
+      html += '<div class="post"><div class="post-head"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=80"><div><b>'+userName+'</b> <span>· Just now · '+ (p.privacy || 'Public') +'</span></div></div><div class="caption"><b>'+userName+'</b><br>'+ (p.text || '') + (p.location ? '<br>📍 '+p.location : '') + (p.tagged && p.tagged.length ? '<br>🏷️ @'+p.tagged.join(', @') : '') +'</div><div class="likes">0 likes • Your new post</div></div>';
+    });
+    document.getElementById('myPosts').innerHTML = html;
+  }
+  // If coming from Explore heart icon
+  if(localStorage.getItem('openNotif')==='1'){ localStorage.removeItem('openNotif'); setTimeout(openNotif, 300); }
 </script>
 </body>
-  </html>
+                                                                               </html>
