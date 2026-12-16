@@ -24,23 +24,6 @@
   .chat-meta{text-align:right;flex-shrink:0}
   .chat-meta small{font-size:13px;color:#666}
   .badge{background:#4F21D8;color:white;font-size:11px;font-weight:800;min-width:20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 5px;margin:6px 0 0 auto}
-  /* CHAT VIEW */
-  .chat-view{display:none;position:absolute;top:0;left:0;right:0;bottom:0;background:white;flex-direction:column;z-index:10}
-  .chat-head{display:flex;align-items:center;gap:10px;padding:16px;border-bottom:1px solid #eee}
-  .chat-head img{width:42px;height:42px;border-radius:50%;object-fit:cover}
-  .chat-head b{font-size:17px;display:block}
-  .chat-head small{color:#22C55E;font-size:12px}
-  .chat-head .icons{margin-left:auto;display:flex;gap:14px;font-size:22px}
-  .chat-head .icons span{cursor:pointer}
-  .msgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:#F9FAFB}
-  .msg{max-width:75%;padding:11px 14px;border-radius:18px;font-size:15px;line-height:1.4}
-  .msg.them{background:white;border:1px solid #eee;align-self:flex-start;border-bottom-left-radius:4px}
-  .msg.me{background:#4F21D8;color:white;align-self:flex-end;border-bottom-right-radius:4px}
-  .msg small{display:block;font-size:11px;opacity:0.7;margin-top:4px}
-  .send{display:flex;gap:8px;padding:12px;border-top:1px solid #eee;background:white}
-  .send input{flex:1;padding:12px;border-radius:20px;border:1px solid #ddd;outline:none;font-size:15px}
-  .send button{background:#4F21D8;color:white;border:none;width:44px;height:44px;border-radius:50%;font-size:20px;cursor:pointer}
-  .send .plus{font-size:24px;cursor:pointer;align-self:center}
   .popup{display:none;position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;height:100vh;background:rgba(0,0,0,0.6);z-index:99;align-items:flex-end;justify-content:center}
   .popup-card{background:white;width:100%;border-radius:20px 20px 0 0;padding:20px;max-height:80vh;overflow:auto}
   .popup-card h3{margin-bottom:10px}
@@ -57,55 +40,39 @@
 </head>
 <body>
 <div class="phone">
-  <!-- LIST VIEW -->
-  <div id="listView">
-    <div class="top"><h1>Messages</h1><span onclick="openNewMsg()">✏️</span></div>
-    <div class="search"><span>🔍</span><input id="searchInput" placeholder="Search messages" oninput="doSearch(this.value)"></div>
-    <div class="chat-list" id="chatList">
-      <div class="chat" data-name="Sophia Travels" onclick="openChat('Sophia Travels','https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&q=80','Active now','Sounds great! See you there 👍')">
-        <div class="avatar"><img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&q=80"><div class="online"></div></div>
-        <div class="chat-info"><b>Sophia Travels</b><p>Sounds great! See you there 👍</p></div>
-        <div class="chat-meta"><small>2m</small><div class="badge">3</div></div>
-      </div>
-      <div class="chat" data-name="Jordan" onclick="openChat('Jordan','https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&q=80','Active now','I just posted a new photo 😊')">
-        <div class="avatar"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&q=80"><div class="online"></div></div>
-        <div class="chat-info"><b>Jordan</b><p>I just posted a new photo 😊</p></div>
-        <div class="chat-meta"><small>15m</small><div class="badge">1</div></div>
-      </div>
-      <div class="chat" data-name="Mia" onclick="openChat('Mia','https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&q=80','Typing...','Typing...')">
-        <div class="avatar"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&q=80"></div>
-        <div class="chat-info"><b>Mia</b><p class="typing">Typing...</p></div>
-        <div class="chat-meta"><small>32m</small></div>
-      </div>
-      <div class="chat" data-name="Dev" onclick="openChat('Dev','https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=200&q=80','Active now','Got it, thanks!')">
-        <div class="avatar"><img src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=200&q=80"><div class="online"></div></div>
-        <div class="chat-info"><b>Dev</b><p>Got it, thanks!</p></div>
-        <div class="chat-meta"><small>1h</small><div class="badge">5</div></div>
-      </div>
-      <div class="chat" data-name="Emma" onclick="openChat('Emma','https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&q=80','Active yesterday','Happy birthday! 🎉')">
-        <div class="avatar"><img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&q=80"></div>
-        <div class="chat-info"><b>Emma</b><p>Happy birthday! 🎉</p></div>
-        <div class="chat-meta"><small>Yesterday</small></div>
-      </div>
+  <div class="top"><h1>Messages</h1><span onclick="openNewMsg()">✏️</span></div>
+  <div class="search"><span>🔍</span><input id="searchInput" placeholder="Search messages" oninput="doSearch(this.value)"></div>
+  <div class="chat-list" id="chatList">
+    <div class="chat" data-name="Sophia Travels" onclick="openChat('Sophia Travels','https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&q=80')">
+      <div class="avatar"><img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&q=80"><div class="online"></div></div>
+      <div class="chat-info"><b>Sophia Travels</b><p>Sounds great! See you there 👍</p></div>
+      <div class="chat-meta"><small>2m</small><div class="badge">3</div></div>
     </div>
-    <p id="noResult" style="text-align:center;color:#888;margin-top:20px;display:none">No messages found</p>
-  </div>
-
-  <!-- CHAT VIEW -->
-  <div class="chat-view" id="chatView">
-    <div class="chat-head">
-      <span style="font-size:22px;cursor:pointer" onclick="closeChat()">←</span>
-      <img id="chatAvatar" src="">
-      <div><b id="chatName">Name</b><small id="chatStatus">Active now</small></div>
-      <div class="icons"><span onclick="showToast('Calling... 📞')">📞</span><span onclick="showToast('Starting video call... 📹')">📹</span><span onclick="openChatMenu()">•••</span></div>
+    <div class="chat" data-name="Jordan" onclick="openChat('Jordan','https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&q=80')">
+      <div class="avatar"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&q=80"><div class="online"></div></div>
+      <div class="chat-info"><b>Jordan</b><p>I just posted a new photo 😊</p></div>
+      <div class="chat-meta"><small>15m</small><div class="badge">1</div></div>
     </div>
-    <div class="msgs" id="msgsBox"></div>
-    <div class="send"><span class="plus" onclick="showToast('Attach photo, video or file')">＋</span><input id="msgInput" placeholder="Message..." onkeypress="if(event.key==='Enter') sendMsg()"><button onclick="sendMsg()">➤</button></div>
+    <div class="chat" data-name="Mia" onclick="openChat('Mia','https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&q=80')">
+      <div class="avatar"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&q=80"></div>
+      <div class="chat-info"><b>Mia</b><p class="typing">Typing...</p></div>
+      <div class="chat-meta"><small>32m</small></div>
+    </div>
+    <div class="chat" data-name="Dev" onclick="openChat('Dev','https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=200&q=80')">
+      <div class="avatar"><img src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=200&q=80"><div class="online"></div></div>
+      <div class="chat-info"><b>Dev</b><p>Got it, thanks!</p></div>
+      <div class="chat-meta"><small>1h</small><div class="badge">5</div></div>
+    </div>
+    <div class="chat" data-name="Emma" onclick="openChat('Emma','https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&q=80')">
+      <div class="avatar"><img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&q=80"></div>
+      <div class="chat-info"><b>Emma</b><p>Happy birthday! 🎉</p></div>
+      <div class="chat-meta"><small>Yesterday</small></div>
+    </div>
   </div>
+  <p id="noResult" style="text-align:center;color:#888;margin-top:20px;display:none">No messages found</p>
 </div>
 
 <div class="popup" id="newMsgPopup"><div class="popup-card"><h3>New Message</h3><div id="newList"></div><button class="gray" onclick="closePopup('newMsgPopup')">Cancel</button></div></div>
-<div class="popup" id="chatMenuPopup"><div class="popup-card"><h3 id="menuTitle">Chat Options</h3><button onclick="showToast('Profile opened');closePopup('chatMenuPopup');window.location.href='profile.html'">👤 View Profile</button><button onclick="showToast('Notifications muted');closePopup('chatMenuPopup')">🔕 Mute Notifications</button><button onclick="showToast('Chat blocked');closePopup('chatMenuPopup');closeChat()">🚫 Block</button><button class="gray" onclick="closePopup('chatMenuPopup')">Cancel</button></div></div>
 
 <div id="toast"></div>
 
@@ -113,12 +80,11 @@
   <span onclick="window.location.href='home.html'">🏠</span>
   <span onclick="window.location.href='explore.html'">🔍</span>
   <span class="add" onclick="window.location.href='create.html'">+</span>
-  <span class="active" onclick="showToast('You are on Messages')">💬</span>
+  <span class="active">💬</span>
   <span onclick="window.location.href='profile.html'">👤</span>
 </div>
 
 <script>
-  var currentChat = '';
   function showToast(m){ var t=document.getElementById('toast'); t.innerText=m; t.style.display='block'; setTimeout(function(){t.style.display='none'},2000); }
   function closePopup(id){ document.getElementById(id).style.display='none'; }
   function doSearch(v){
@@ -129,30 +95,17 @@
     });
     document.getElementById('noResult').style.display = found===0 ? 'block' : 'none';
   }
-  function openChat(name,img,status,lastMsg){
-    currentChat=name;
-    document.getElementById('listView').style.display='none';
-    var cv=document.getElementById('chatView'); cv.style.display='flex';
-    document.getElementById('chatName').innerText=name;
-    document.getElementById('chatAvatar').src=img;
-    document.getElementById('chatStatus').innerText=status;
-    // Load history + clear badge for this chat (mark as read)
-    document.getElementById('msgsBox').innerHTML = '<div class="msg them">'+lastMsg+'<small>Just now</small></div><div class="msg me">Yes! That sounds perfect 🙌<small>Just now</small></div>';
-    // Remove tiny badge for this chat
+  // LINKED TO CHAT.HTML - Every chat opens real chat page
+  function openChat(name,img){
+    // Mark this chat as read - remove its tiny badge
     var chats=document.querySelectorAll('.chat');
-    chats.forEach(function(c){ if(c.getAttribute('data-name')===name){ var b=c.querySelector('.badge'); if(b) b.style.display='none'; } });
-  }
-  function closeChat(){ document.getElementById('chatView').style.display='none'; document.getElementById('listView').style.display='block'; }
-  function sendMsg(){
-    var v=document.getElementById('msgInput').value.trim(); if(!v){return;}
-    document.getElementById('msgsBox').innerHTML += '<div class="msg me">'+v+'<small>Now</small></div>';
-    document.getElementById('msgInput').value='';
-    var box=document.getElementById('msgsBox'); box.scrollTop=box.scrollHeight;
-    // Auto reply like real chat
-    setTimeout(function(){
-      document.getElementById('msgsBox').innerHTML += '<div class="msg them">Got it! Let\'s do it 👍<small>Now</small></div>';
-      box.scrollTop=box.scrollHeight;
-    },1200);
+    chats.forEach(function(c){
+      if(c.getAttribute('data-name')===name){
+        var b=c.querySelector('.badge'); if(b) b.style.display='none';
+      }
+    });
+    // Go to chat page with that person's name + photo
+    window.location.href='chat.html?name='+encodeURIComponent(name)+'&img='+encodeURIComponent(img);
   }
   function openNewMsg(){
     var people=[
@@ -163,11 +116,12 @@
       {n:'Emma', img:'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&q=80'}
     ];
     var html='';
-    people.forEach(function(p){ html += '<div class="person" onclick="openChat(\''+p.n+'\',\''+p.img+'\',\'Active now\',\'Hi! 👋\');closePopup(\'newMsgPopup\')"><img src="'+p.img+'"><b>'+p.n+'</b></div>'; });
+    people.forEach(function(p){
+      html += '<div class="person" onclick="openChat(\''+p.n+'\',\''+p.img+'\')"><img src="'+p.img+'"><b>'+p.n+'</b></div>';
+    });
     document.getElementById('newList').innerHTML=html;
     document.getElementById('newMsgPopup').style.display='flex';
   }
-  function openChatMenu(){ document.getElementById('menuTitle').innerText = currentChat + ' - Options'; document.getElementById('chatMenuPopup').style.display='flex'; }
 </script>
 </body>
-                           </html>
+</html>
