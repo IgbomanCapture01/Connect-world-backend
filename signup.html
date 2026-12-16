@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VibeLoop - Create Account</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    min-height:100vh;font-family:Arial, sans-serif;
+    background:#F2F2F2;display:flex;justify-content:center;
+  }
+  .phone{
+    width:100%;max-width:420px;background:white;
+    min-height:100vh;padding:22px 22px 20px 22px;
+    display:flex;flex-direction:column;
+  }
+  .back{font-size:26px;color:#111;cursor:pointer}
+  h1{text-align:center;font-size:32px;margin-top:22px;color:#111;letter-spacing:-0.5px}
+  .sub{text-align:center;font-size:15px;color:#111;margin-top:10px}
+  .field{
+    display:flex;align-items:center;gap:10px;
+    border:1.5px solid #D1D5DB;border-radius:12px;
+    padding:13px;margin-top:16px;
+  }
+  .field span{font-size:20px;background:#F3F4F6;padding:6px;border-radius:6px}
+  .field input{
+    border:none;outline:none;flex:1;font-size:17px;color:#111;
+  }
+  .eye{font-size:20px;color:#9CA3AF;cursor:pointer;background:none !important;padding:0 !important}
+  .create{
+    width:100%;margin-top:22px;padding:15px;
+    background:#3A0BE0;color:white;border:none;border-radius:12px;
+    font-size:20px;font-weight:800;
+  }
+  .terms{text-align:center;font-size:14px;color:#333;margin-top:14px;line-height:1.6}
+  .terms a{color:#3A0BE0;font-weight:800;text-decoration:none}
+  #msg{text-align:center;margin-top:10px;font-size:14px;color:#3A0BE0;min-height:18px}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="back" onclick="window.location.href='login.html'">←</div>
+  <h1>Create Account</h1>
+  <p class="sub">Join VibeLoop today and start vibing</p>
+
+  <div class="field"><span>👤</span><input id="fullname" type="text" placeholder="Full Name"></div>
+  <div class="field"><span>@</span><input id="username" type="text" placeholder="Username"></div>
+  <div class="field"><span>✉️</span><input id="email" type="email" placeholder="Email"></div>
+  <div class="field"><span>🔒</span><input id="password" type="password" placeholder="Password"><span class="eye" onclick="togglePass()">👁️</span></div>
+  <div class="field"><span>📅</span><input id="dob" type="text" placeholder="Date of Birth" onfocus="this.type='date'" onblur="if(!this.value) this.type='text'"><span class="eye">📅</span></div>
+
+  <button class="create" onclick="doSignup()">Create Account</button>
+  <p id="msg"></p>
+
+  <p class="terms">By creating an account you agree to our<br><a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></p>
+</div>
+
+<script>
+  function togglePass(){
+    var p = document.getElementById('password');
+    p.type = p.type === 'password' ? 'text' : 'password';
+  }
+  function doSignup(){
+    var name = document.getElementById('fullname').value;
+    var user = document.getElementById('username').value;
+    var email = document.getElementById('email').value;
+    var pass = document.getElementById('password').value;
+    var dob = document.getElementById('dob').value;
+    if(!name || !user || !email || !pass || !dob){
+      document.getElementById('msg').innerText = "Please fill all fields";
+      return;
+    }
+    // Save user so Login can work later
+    localStorage.setItem('vibeloop_user', JSON.stringify({name:name, username:user, email:email}));
+    document.getElementById('msg').innerText = "Account created! Welcome " + name + " - Going to Home...";
+    setTimeout(function(){ window.location.href = "home.html"; }, 1200);
+  }
+</script>
+</body>
+</html>
