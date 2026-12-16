@@ -149,8 +149,7 @@
   function showToast(msg){ var t=document.getElementById('toast'); t.innerText=msg; t.style.display='block'; setTimeout(function(){t.style.display='none'},2000); }
   function toggleSearch(){ var b=document.getElementById('searchBox'); b.style.display=b.style.display==='block'?'none':'block'; }
   function doSearch(v){ document.getElementById('searchResult').innerText = v ? 'Searching for "'+v+'" ... Found sophia_travels, #'+v : ''; }
-  var notifCount = 3;
-  function openNotif(){ document.getElementById('notifPopup').style.display='flex'; }
+  var notifCount = 3;function openNotif(){ window.location.href='notifications.html'; }
   function markAllRead(){
     notifCount = 0;
     document.getElementById('topBadge').style.display='none';
