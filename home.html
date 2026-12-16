@@ -1,185 +1,170 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VibeLoop - Home</title>
 <style>
-  *{margin:0;padding:0;box-sizing:border-box}
-  body{background:#F2F2F2;font-family:Arial, sans-serif;display:flex;justify-content:center}
-  .phone{width:100%;max-width:420px;background:white;min-height:100vh;padding-bottom:80px;position:relative}
-  .top{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 10px 18px}
-  .logo{font-size:32px;font-weight:900;color:#4B00D1;letter-spacing:-1px}
-  .top-icons{font-size:24px;display:flex;gap:14px;align-items:center}
-  .top-icons span{cursor:pointer}
-  #searchBox{display:none;padding:10px 18px}
-  #searchBox input{width:100%;padding:12px;border-radius:12px;border:1.5px solid #ddd;font-size:15px;outline:none}
-  .stories{display:flex;gap:14px;overflow-x:auto;padding:12px 18px}
-  .story{text-align:center;flex-shrink:0;cursor:pointer}
-  .story-img{width:66px;height:66px;border-radius:50%;border:3px solid #7C3AED;padding:2px;position:relative}
-  .story-img img{width:100%;height:100%;border-radius:50%;object-fit:cover}
-  .story p{font-size:12px;margin-top:5px}
-  .plus{position:absolute;bottom:0;right:0;background:#7C3AED;color:white;width:20px;height:20px;border-radius:50%;font-size:14px;border:2px solid white;display:flex;align-items:center;justify-content:center}
-  .link-bar{display:flex;align-items:center;gap:10px;margin:4px 18px 8px 18px;padding:12px 14px;border-radius:14px;cursor:pointer}
-  .link-bar b{font-size:15px}
-  .link-bar small{display:block;font-size:12px;font-weight:400;opacity:0.8}
-  .link-bar span:last-child{margin-left:auto;font-size:20px}
-  .reels-bar{background:#111;color:white}
-  .msg-bar{background:#EEF2FF;color:#1E1B4B}
-  .post{padding:14px 18px;border-top:1px solid #f0f0f0}
-  .post-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-  .post-head img{width:42px;height:42px;border-radius:50%;object-fit:cover;cursor:pointer}
-  .post-head b{font-size:15px}
-  .post-head span{color:#666;font-weight:400}
-  .post-img{width:100%;border-radius:14px;display:block;cursor:pointer}
-  .actions{display:flex;gap:18px;font-size:26px;margin:12px 0}
-  .actions span{cursor:pointer}
-  .actions span:last-child{margin-left:auto}
-  .likes{font-weight:800;font-size:15px}
-  .caption{font-size:14px;line-height:1.5;margin-top:6px}
-  .comments{color:#888;font-size:13px;margin-top:6px;cursor:pointer}
-  .comment-box{display:none;margin-top:10px}
-  .comment-box input{width:75%;padding:10px;border-radius:10px;border:1px solid #ddd;outline:none}
-  .comment-box button{padding:10px 14px;background:#4F21D8;color:white;border:none;border-radius:10px;font-weight:700}
-  .comment-list{margin-top:8px;font-size:13px;line-height:1.6}
-  .popup{display:none;position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;height:100vh;background:rgba(0,0,0,0.6);z-index:99;align-items:flex-end;justify-content:center}
-  .popup-card{background:white;width:100%;border-radius:20px 20px 0 0;padding:20px;max-height:75vh;overflow:auto}
-  .popup-card h3{margin-bottom:12px}
-  .popup-card button{width:100%;padding:13px;margin-top:10px;border-radius:12px;border:1px solid #ddd;background:white;font-size:15px;font-weight:600}
-  .popup-card .close{background:#4F21D8;color:white;border:none}
-  .notif-item{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid #eee;align-items:center}
-  .notif-item img{width:40px;height:40px;border-radius:50%;object-fit:cover}
-  .tiny-dot{background:#4F21D8;color:white;font-size:9px;min-width:15px;height:15px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 3px}
-  .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;background:white;display:flex;justify-content:space-around;align-items:center;padding:12px 10px;border-top:1px solid #eee;z-index:50}
-  .nav span{font-size:28px;cursor:pointer}
-  .nav .add{background:#4F21D8;color:white;width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:32px}
-  .nav .active{color:#4F21D8}
-  #toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#111;color:white;padding:10px 18px;border-radius:20px;font-size:14px;display:none;z-index:200}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f8f8f8;padding-bottom:80px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:white;position:sticky;top:0;z-index:10;border-bottom:1px solid #eee}
+.logo{font-weight:800;font-size:22px;color:#4F21D8}
+.top-icons{display:flex;gap:16px;font-size:22px}
+.stories{display:flex;gap:12px;overflow-x:auto;padding:12px;background:white;border-bottom:1px solid #eee}
+.story{flex:0 0 68px;text-align:center}
+.story img{width:60px;height:60px;border-radius:50%;object-fit:cover;border:3px solid #4F21D8}
+.story p{font-size:11px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.post{background:white;margin:10px 0;border-bottom:1px solid #eee}
+.post-head{display:flex;align-items:center;gap:10px;padding:12px}
+.post-head img{width:38px;height:38px;border-radius:50%;object-fit:cover}
+.post-head b{font-size:14px}
+.post-head span{font-size:12px;color:#888}
+.post img.main{width:100%;max-height:420px;object-fit:cover}
+.post-actions{display:flex;gap:18px;padding:12px;font-size:20px;align-items:center}
+.post-actions button{background:none;border:none;font-size:20px;cursor:pointer}
+.post-actions span{font-size:13px;margin-left:4px}
+.caption{padding:0 12px 12px;font-size:14px;line-height:1.4}
+.comments{padding:0 12px 12px}
+.comment{font-size:13px;margin-bottom:6px}
+.comment b{margin-right:5px}
+.add-comment{display:flex;gap:6px;padding:0 12px 14px}
+.add-comment input{flex:1;padding:9px 12px;border:1px solid #ddd;border-radius:20px;outline:none}
+.add-comment button{background:#4F21D8;color:white;border:none;padding:9px 14px;border-radius:20px;font-weight:700}
+.empty{text-align:center;padding:50px 20px;background:white;margin:12px;border-radius:14px}
+.empty h3{margin:10px 0}
+.empty p{color:#666;line-height:1.5;font-size:14px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:12px 0;border-top:1px solid #eee;font-size:22px;z-index:10}
+.bottom a{text-decoration:none}
+.notif-dot{position:absolute;top:-4px;right:-6px;background:red;color:white;font-size:10px;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center}
 </style>
 </head>
 <body>
-<div class="phone">
-  <div class="top">
-    <div class="logo">VibeLoop</div>
-    <div class="top-icons">
-      <span onclick="window.location.href='messages.html'">💬</span>
-      <span onclick="window.location.href='reels.html'">🎬</span>
-      <span onclick="toggleSearch()">🔍</span>
-      <span onclick="window.location.href='notifications.html'" style="position:relative;font-size:24px">🔔<span id="topBadge" style="position:absolute;top:-6px;right:-6px;background:#E11D48;color:white;font-size:9px;font-weight:800;min-width:15px;height:15px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 3px">3</span></span>
-    </div>
-  </div>
-  <div id="searchBox"><input id="searchInput" placeholder="Search people, hashtags, places..." oninput="doSearch(this.value)"><p id="searchResult" style="font-size:13px;color:#666;margin-top:6px"></p></div>
 
-  <div class="stories">
-    <div class="story" onclick="openStory('Your Story','https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&q=80')"><div class="story-img"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=80"><div class="plus">+</div></div><p>Your Story</p></div>
-    <div class="story" onclick="openStory('alexa','https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=800&q=80')"><div class="story-img"><img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&q=80"></div><p>alexa</p></div>
-    <div class="story" onclick="openStory('jordan','https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=800&q=80')"><div class="story-img"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&q=80"></div><p>jordan</p></div>
-    <div class="story" onclick="openStory('mia','https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&q=80')"><div class="story-img"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&q=80"></div><p>mia</p></div>
-    <div class="story" onclick="openStory('dev','https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=800&q=80')"><div class="story-img"><img src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=200&q=80"></div><p>dev</p></div>
-  </div>
-
-  <div class="link-bar reels-bar" onclick="window.location.href='reels.html'">
-    <span style="font-size:28px">🎬</span>
-    <div><b>Watch Reels</b><small>Short videos • Swipe up for next</small></div>
-    <span>›</span>
-  </div>
-
-  <div class="link-bar msg-bar" onclick="window.location.href='messages.html'">
-    <span style="font-size:28px">💬</span>
-    <div><b>Messages</b><small>Sophia: Sounds great! • 9 unread</small></div>
-    <span style="background:#4F21D8;color:white;font-size:11px;font-weight:800;min-width:20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 5px">9</span>
-    <span>›</span>
-  </div>
-
-  <div id="myPosts"></div>
-
-  <div class="post">
-    <div class="post-head"><img onclick="openProfile('sophia_travels')" src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&q=80"><div><b>sophia_travels</b> <span>· 2h ago</span></div></div>
-    <img class="post-img" ondblclick="doLike()" src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=80">
-    <div class="actions">
-      <span id="likeBtn" onclick="doLike()">♡</span>
-      <span onclick="toggleComments('c1')">💬</span>
-      <span onclick="openShare()">✈️</span>
-      <span id="saveBtn" onclick="doSave()">🔖</span>
-    </div>
-    <div class="likes" id="likeCount">1,243 likes</div>
-    <div class="caption"><b>sophia_travels</b><br>Chasing golden hour views in the peaks ✨ so peaceful up here #travel #nature #vibes</div>
-    <div class="comments" onclick="toggleComments('c1')">View all 32 comments</div>
-    <div class="comment-box" id="c1">
-      <div class="comment-list" id="list1"><b>alexa:</b> So beautiful! 😍<br><b>jordan:</b> Take me there!</div>
-      <div style="display:flex;gap:8px;margin-top:8px"><input id="input1" placeholder="Add a comment..."><button onclick="postComment('input1','list1')">Post</button></div>
-    </div>
-  </div>
-
-  <div class="post">
-    <div class="post-head"><img onclick="openProfile('alexa_vibes')" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=80"><div><b>alexa_vibes</b> <span>· 4h ago</span></div></div>
-    <img class="post-img" src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=800&q=80">
-    <div class="actions"><span onclick="this.innerText=this.innerText==='♡'?'❤️':'♡';showToast('Liked!')">♡</span><span onclick="toggleComments('c2')">💬</span><span onclick="openShare()">✈️</span><span onclick="this.innerText='📕';showToast('Saved to collection')">🔖</span></div>
-    <div class="likes">856 likes</div>
-    <div class="caption"><b>alexa_vibes</b><br>New music drop is out now 🎵 #music #vibes</div>
-    <div class="comments" onclick="toggleComments('c2')">View all 18 comments</div>
-    <div class="comment-box" id="c2"><div class="comment-list" id="list2"><b>mia:</b> Love this song!</div><div style="display:flex;gap:8px;margin-top:8px"><input id="input2" placeholder="Add a comment..."><button onclick="postComment('input2','list2')">Post</button></div></div>
+<div class="top">
+  <div class="logo">VibeLoop</div>
+  <div class="top-icons">
+    <span onclick="window.location.href='notifications.html'" style="position:relative;cursor:pointer">🔔<span id="notifCount"></span></span>
+    <span onclick="window.location.href='messages.html'" style="cursor:pointer">💬</span>
   </div>
 </div>
 
-<div class="popup" id="notifPopup"><div class="popup-card">
-<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-  <h3 style="margin:0">Notifications <span id="notifTitleCount" style="background:#E11D48;color:white;font-size:11px;padding:2px 7px;border-radius:10px">3</span></h3>
-  <button onclick="markAllRead()" style="width:auto;padding:7px 12px;font-size:12px;background:#F3F4F6;border:1px solid #ddd;border-radius:20px;margin:0">Mark all as read</button>
-</div>
-<div class="notif-item"><img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&q=80"><div style="flex:1"><b>alexa</b> liked your photo<br><small>2m ago</small></div><span class="tiny-dot">1</span></div>
-<div class="notif-item"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&q=80"><div style="flex:1"><b>jordan</b> started following you<br><small>1h ago</small></div><span class="tiny-dot">1</span></div>
-<div class="notif-item"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&q=80"><div style="flex:1"><b>mia</b> commented: "Amazing!"<br><small>3h ago</small></div><span class="tiny-dot">1</span></div>
-<button class="close" onclick="closePopup('notifPopup')">Close</button></div></div>
+<div class="stories" id="stories"></div>
+<div id="feed"></div>
 
-<div class="popup" id="sharePopup"><div class="popup-card"><h3>Share Post</h3><button onclick="copyLink()">📋 Copy Link</button><button onclick="showToast('Shared to Chat');closePopup('sharePopup')">💬 Share to Chat</button><button onclick="showToast('Shared to Story');closePopup('sharePopup')">📸 Share to Story</button><button class="close" onclick="closePopup('sharePopup')">Cancel</button></div></div>
-
-<div class="popup" id="storyPopup"><div class="popup-card" style="text-align:center"><h3 id="storyName">Story</h3><img id="storyImg" style="width:100%;border-radius:14px"><p style="margin-top:10px">❤️ Reply to story...</p><button class="close" onclick="closePopup('storyPopup')">Close Story</button></div></div>
-
-<div id="toast"></div>
-
-<div class="nav">
-  <span class="active" onclick="window.scrollTo(0,0);showToast('Home')">🏠</span>
-  <span onclick="window.location.href='explore.html'">🔍</span>
-  <span class="add" onclick="window.location.href='create.html'">+</span>
-  <span onclick="window.location.href='notifications.html'" style="position:relative">❤️<span id="bottomBadge" style="position:absolute;top:-6px;right:-6px;background:#E11D48;color:white;font-size:9px;font-weight:800;min-width:15px;height:15px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 3px">3</span></span>
-  <span onclick="window.location.href='profile.html'">👤</span>
+<div class="bottom">
+  <a href="home.html">🏠</a>
+  <a href="explore.html">🔍</a>
+  <a href="create.html">➕</a>
+  <a href="notifications.html" style="position:relative">❤️<span id="notifCount2"></span></a>
+  <a href="profile.html">👤</a>
 </div>
 
 <script>
-  function showToast(msg){ var t=document.getElementById('toast'); t.innerText=msg; t.style.display='block'; setTimeout(function(){t.style.display='none'},2000); }
-  function toggleSearch(){ var b=document.getElementById('searchBox'); b.style.display=b.style.display==='block'?'none':'block'; }
-  function doSearch(v){ document.getElementById('searchResult').innerText = v ? 'Searching for "'+v+'" ... Found sophia_travels, #'+v : ''; }
-  var notifCount = 3;function openNotif(){ window.location.href='notifications.html'; }
-  function markAllRead(){
-    notifCount = 0;
-    document.getElementById('topBadge').style.display='none';
-    document.getElementById('bottomBadge').style.display='none';
-    document.getElementById('notifTitleCount').style.display='none';
-    var dots = document.querySelectorAll('.tiny-dot');
-    dots.forEach(function(d){ d.style.display='none'; });
-    showToast('All marked as read');
+// === REAL USER ONLY - NO FAKE DATA ===
+const me = JSON.parse(localStorage.getItem('vibeloop_user') || 'null');
+if(!me){ window.location.href='login.html'; }
+
+let posts = JSON.parse(localStorage.getItem('vibeloop_posts') || '[]');
+let stories = JSON.parse(localStorage.getItem('vibeloop_stories') || '[]');
+let notifications = JSON.parse(localStorage.getItem('vibeloop_notifications') || '[]');
+
+function savePosts(){ localStorage.setItem('vibeloop_posts', JSON.stringify(posts)); }
+function saveNotifs(){ localStorage.setItem('vibeloop_notifications', JSON.stringify(notifications)); }
+
+// === REAL STORIES - EMPTY IF NONE ===
+const storiesEl = document.getElementById('stories');
+if(stories.length===0){
+  storiesEl.innerHTML = `<div style="padding:8px;color:#888;font-size:13px">No stories yet — be the first to post a story. <a href="create.html" style="color:#4F21D8;font-weight:700">Create +</a></div>`;
+} else {
+  storiesEl.innerHTML = stories.map(s=>`
+    <div class="story">
+      <img src="${s.userPic || 'https://via.placeholder.com/60'}">
+      <p>${s.username}</p>
+    </div>`).join('');
+}
+
+// === REAL FEED - EMPTY IF NONE ===
+const feed = document.getElementById('feed');
+if(posts.length===0){
+  feed.innerHTML = `
+  <div class="empty">
+    <div style="font-size:50px">🌍</div>
+    <h3>No posts yet</h3>
+    <p>You are the first here.<br>Be the first to post and others will see you.</p>
+    <button onclick="window.location.href='create.html'" style="margin-top:16px;background:#4F21D8;color:white;border:none;padding:12px 24px;border-radius:20px;font-weight:700">Create First Post +</button>
+  </div>`;
+} else {
+  feed.innerHTML = posts.map((p,i)=>`
+  <div class="post">
+    <div class="post-head">
+      <img src="${p.userPic || 'https://via.placeholder.com/40'}">
+      <div><b>${p.username}</b><br><span>${new Date(p.time).toLocaleString()}</span></div>
+    </div>
+    ${p.image ? `<img class="main" src="${p.image}">` : ''}
+    <div class="post-actions">
+      <button onclick="likePost(${i})">${p.likedBy && p.likedBy.includes(me.email) ? '❤️' : '🤍'}<span>${p.likes || 0}</span></button>
+      <button onclick="document.getElementById('cmt-${i}').focus()">💬<span>${(p.comments||[]).length}</span></button>
+      <button onclick="sharePost(${i})">↗️<span>${p.shares || 0}</span></button>
+    </div>
+    <div class="caption"><b>${p.username}</b> ${p.caption || ''}</div>
+    <div class="comments">
+      ${(p.comments||[]).map(c=>`<div class="comment"><b>${c.username}</b> ${c.text}</div>`).join('')}
+    </div>
+    <div class="add-comment">
+      <input id="cmt-${i}" placeholder="Add a comment...">
+      <button onclick="addComment(${i})">Post</button>
+    </div>
+  </div>`).join('');
+}
+
+// === REAL LIKE ===
+function likePost(i){
+  let p = posts[i];
+  p.likedBy = p.likedBy || [];
+  if(p.likedBy.includes(me.email)){
+    p.likedBy = p.likedBy.filter(e=>e!==me.email);
+    p.likes = (p.likes||1)-1;
+  } else {
+    p.likedBy.push(me.email);
+    p.likes = (p.likes||0)+1;
+    if(p.email !== me.email){
+      notifications.unshift({text:`${me.username} liked your post`, time:Date.now(), read:false});
+      saveNotifs();
+    }
   }
-  function openShare(){ document.getElementById('sharePopup').style.display='flex'; }
-  function copyLink(){ navigator.clipboard.writeText('https://igbomancapture01.github.io/connect-world-backend/'); showToast('Link copied!'); closePopup('sharePopup'); }
-  function closePopup(id){ document.getElementById(id).style.display='none'; }
-  function openStory(name,img){ document.getElementById('storyName').innerText=name+"'s Story"; document.getElementById('storyImg').src=img; document.getElementById('storyPopup').style.display='flex'; }
-  function openProfile(name){ showToast('Opening '+name+"'s profile"); setTimeout(function(){window.location.href='profile.html'},500); }
-  function toggleComments(id){ var c=document.getElementById(id); c.style.display=c.style.display==='block'?'none':'block'; }
-  function postComment(inputId,listId){ var v=document.getElementById(inputId).value; if(!v){showToast('Type a comment first');return;} document.getElementById(listId).innerHTML += '<br><b>You:</b> '+v; document.getElementById(inputId).value=''; showToast('Comment posted!'); }
-  var liked=false, count=1243;
-  function doLike(){ var btn=document.getElementById('likeBtn'); liked=!liked; if(liked){btn.innerText='❤️';count++;showToast('Liked!')} else {btn.innerText='♡';count--;} document.getElementById('likeCount').innerText=count.toLocaleString()+' likes'; }
-  function doSave(){ var b=document.getElementById('saveBtn'); if(b.innerText==='🔖'){b.innerText='📕';showToast('Saved!')} else {b.innerText='🔖';showToast('Removed from saved')} }
-  var myPosts = JSON.parse(localStorage.getItem('vibeloop_posts') || '[]');
-  var user = JSON.parse(localStorage.getItem('vibeloop_user') || 'null');
-  var userName = (user && user.name) ? user.name : 'You';
-  if(myPosts.length > 0){
-    var html = '';
-    myPosts.forEach(function(p){
-      html += '<div class="post"><div class="post-head"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=80"><div><b>'+userName+'</b> <span>· Just now · '+ (p.privacy || 'Public') +'</span></div></div><div class="caption"><b>'+userName+'</b><br>'+ (p.text || '') + (p.location ? '<br>📍 '+p.location : '') + (p.tagged && p.tagged.length ? '<br>🏷️ @'+p.tagged.join(', @') : '') +'</div><div class="likes">0 likes • Your new post</div></div>';
-    });
-    document.getElementById('myPosts').innerHTML = html;
+  savePosts(); location.reload();
+}
+
+// === REAL COMMENT ===
+function addComment(i){
+  let inp = document.getElementById('cmt-'+i);
+  let text = inp.value.trim();
+  if(!text) return;
+  posts[i].comments = posts[i].comments || [];
+  posts[i].comments.push({username: me.username, text: text});
+  if(posts[i].email !== me.email){
+    notifications.unshift({text:`${me.username} commented: ${text}`, time:Date.now(), read:false});
+    saveNotifs();
   }
-  if(localStorage.getItem('openNotif')==='1'){ localStorage.removeItem('openNotif'); setTimeout(openNotif, 300); }
+  savePosts(); location.reload();
+}
+
+// === REAL SHARE ===
+function sharePost(i){
+  posts[i].shares = (posts[i].shares || 0) + 1;
+  savePosts();
+  let p = posts[i];
+  if(navigator.share){ navigator.share({title:'VibeLoop', text:p.caption, url:window.location.href}); }
+  else { navigator.clipboard.writeText(window.location.href); alert('Link copied - share it anywhere'); }
+  location.reload();
+}
+
+// === REAL NOTIFICATION COUNT ===
+let unread = notifications.filter(n=>!n.read).length;
+if(unread>0){
+  document.getElementById('notifCount').innerHTML = `<span class="notif-dot">${unread}</span>`;
+  document.getElementById('notifCount2').innerHTML = `<span class="notif-dot">${unread}</span>`;
+}
 </script>
 </body>
 </html>
