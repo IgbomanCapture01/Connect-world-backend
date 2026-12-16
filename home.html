@@ -34,38 +34,59 @@ function viewStory(i){
   document.getElementById('viewerName').textContent=s.username;
   document.getElementById('storyViewer').style.display='flex';
 }
+// Compress photo - works on ALL phones
+function compressImage(file){
+  return new Promise((resolve)=>{
+    if(file.type.startsWith('video')) return resolve(file);
+    const reader=new FileReader();
+    reader.onload=()=>{
+      const img=new Image();
+      img.onload=()=>{
+        const canvas=document.createElement('canvas');
+        let w=img.width,h=img.height,max=1000;
+        if(w>max){h=h*max/w;w=max;} if(h>max){w=w*max/h;h=max;}
+        canvas.width=w; canvas.height=h;
+        canvas.getContext('2d').drawImage(img,0,0,w,h);
+        canvas.toBlob(b=>{ resolve(new File([b],'story.jpg',{type:'image/jpeg'})); },'image/jpeg',0.75);
+      };
+      img.onerror=()=>resolve(file);
+      img.src=reader.result;
+    };
+    reader.onerror=()=>resolve(file);
+    reader.readAsDataURL(file);
+  });
+}
 function uploadWithProgress(fd,onPct){
   return new Promise((resolve,reject)=>{
     const xhr=new XMLHttpRequest(); xhr.open('POST',API+'/upload');
     xhr.upload.onprogress=e=>{ if(e.lengthComputable) onPct(Math.round(e.loaded/e.total*100)); };
-    xhr.onload=()=>{ if(xhr.status>=200&&xhr.status<300) resolve(JSON.parse(xhr.responseText)); else reject(new Error('Upload failed')); };
-    xhr.onerror=()=>reject(new Error('Network error')); xhr.send(fd);
+    xhr.onload=()=>{ if(xhr.status>=200&&xhr.status<300){ try{ resolve(JSON.parse(xhr.responseText)); }catch(e){ reject(new Error('Bad server response: '+xhr.responseText.slice(0,100))); } } else { reject(new Error('Server said: '+xhr.status+' '+xhr.responseText.slice(0,120))); } };
+    xhr.onerror=()=>reject(new Error('Network error - check Railway is Active'));
+    xhr.send(fd);
   });
 }
 document.getElementById('storyFile').addEventListener('change', async e=>{
   let file=e.target.files[0]; if(!file) return;
-  // Compress photo for speed, keep video as is
-  if(file.type.startsWith('image')){
-    const bmp=await createImageBitmap(file);
-    const canvas=document.createElement('canvas');
-    let w=bmp.width,h=bmp.height,max=1000;
-    if(w>max){h=h*max/w;w=max;} if(h>max){w=w*max/h;h=max;}
-    canvas.width=w; canvas.height=h; canvas.getContext('2d').drawImage(bmp,0,0,w,h);
-    const blob=await new Promise(r=>canvas.toBlob(r,'image/jpeg',0.75));
-    file=new File([blob],'story.jpg',{type:'image/jpeg'});
-  }
-  // Show toast in background, not alert
   const toast=document.getElementById('toast'); toast.style.display='block';
-  const fd=new FormData(); fd.append('file',file);
+  document.getElementById('toastText').textContent='Compressing...';
   try{
+    file = await compressImage(file);
+    document.getElementById('toastText').textContent='Uploading story... 0%';
+    const fd=new FormData(); fd.append('file',file);
     const up=await uploadWithProgress(fd,pct=>{
       document.getElementById('toastText').textContent='Uploading story... '+pct+'%';
       document.getElementById('toastBar').style.width=pct+'%';
     });
+    if(!up.url) throw new Error('No URL from Cloudinary - check CLOUDINARY_API_SECRET in Railway');
     document.getElementById('toastText').textContent='Saving story...';
-    await fetch(API+'/stories',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:me.username,email:me.email,image:up.url})});
+    const saveRes = await fetch(API+'/stories',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:me.username,email:me.email,image:up.url})});
+    if(!saveRes.ok) throw new Error('Save failed: '+saveRes.status);
     toast.style.display='none'; location.reload();
-  }catch(err){ document.getElementById('toastText').textContent='Failed: '+err.message; setTimeout(()=>toast.style.display='none',2000); }
+  }catch(err){
+    document.getElementById('toastText').textContent='FAILED: '+err.message;
+    alert('Story upload failed: '+err.message);
+    setTimeout(()=>toast.style.display='none',4000);
+  }
 });
 function renderFeed(){
   const feed=document.getElementById('feed');
