@@ -11,9 +11,12 @@ body{background:#f8f8f8;padding-bottom:80px}
 .logo{font-weight:800;font-size:22px;color:#4F21D8}
 .top-icons{display:flex;gap:16px;font-size:22px}
 .stories{display:flex;gap:12px;overflow-x:auto;padding:12px;background:white;border-bottom:1px solid #eee}
-.story{flex:0 0 68px;text-align:center}
+.story{flex:0 0 68px;text-align:center;cursor:pointer}
 .story img{width:60px;height:60px;border-radius:50%;object-fit:cover;border:3px solid #4F21D8}
 .story p{font-size:11px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.story-add{flex:0 0 68px;text-align:center;cursor:pointer}
+.story-add div{width:60px;height:60px;border-radius:50%;background:#f0eaff;display:flex;align-items:center;justify-content:center;font-size:28px;color:#4F21D8;border:3px dashed #4F21D8;margin:0 auto}
+.story-add p{font-size:11px;margin-top:4px}
 .post{background:white;margin:10px 0;border-bottom:1px solid #eee}
 .post-head{display:flex;align-items:center;gap:10px;padding:12px}
 .post-head img{width:38px;height:38px;border-radius:50%;object-fit:cover}
@@ -36,6 +39,10 @@ body{background:#f8f8f8;padding-bottom:80px}
 .bottom{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:12px 0;border-top:1px solid #eee;font-size:22px;z-index:10}
 .bottom a{text-decoration:none}
 .notif-dot{position:absolute;top:-4px;right:-6px;background:red;color:white;font-size:10px;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+#storyViewer{position:fixed;top:0;left:0;right:0;bottom:0;background:black;z-index:100;display:none;align-items:center;justify-content:center;flex-direction:column}
+#storyViewer img{max-width:100%;max-height:80vh;object-fit:contain}
+#storyViewer p{color:white;margin-top:12px;font-weight:700}
+#storyViewer button{background:white;border:none;padding:10px 20px;border-radius:20px;margin-top:16px;font-weight:700}
 </style>
 </head>
 <body>
@@ -49,7 +56,14 @@ body{background:#f8f8f8;padding-bottom:80px}
 </div>
 
 <div class="stories" id="stories"></div>
+<input type="file" id="storyFile" accept="image/*" style="display:none">
 <div id="feed"></div>
+
+<div id="storyViewer">
+  <img id="viewerImg">
+  <p id="viewerName"></p>
+  <button onclick="document.getElementById('storyViewer').style.display='none'">Close ✕</button>
+</div>
 
 <div class="bottom">
   <a href="home.html">🏠</a>
@@ -60,7 +74,6 @@ body{background:#f8f8f8;padding-bottom:80px}
 </div>
 
 <script>
-// === REAL USER ONLY - NO FAKE DATA ===
 const me = JSON.parse(localStorage.getItem('vibeloop_user') || 'null');
 if(!me){ window.location.href='login.html'; }
 
@@ -71,19 +84,44 @@ let notifications = JSON.parse(localStorage.getItem('vibeloop_notifications') ||
 function savePosts(){ localStorage.setItem('vibeloop_posts', JSON.stringify(posts)); }
 function saveNotifs(){ localStorage.setItem('vibeloop_notifications', JSON.stringify(notifications)); }
 
-// === REAL STORIES - EMPTY IF NONE ===
+// === REAL STORIES ===
 const storiesEl = document.getElementById('stories');
+// Always show YOUR Add button first
+let html = `<div class="story-add" onclick="document.getElementById('storyFile').click()"><div>+</div><p>Your Story</p></div>`;
 if(stories.length===0){
-  storiesEl.innerHTML = `<div style="padding:8px;color:#888;font-size:13px">No stories yet — be the first to post a story. <a href="create.html" style="color:#4F21D8;font-weight:700">Create +</a></div>`;
+  html += `<div style="padding:14px;color:#888;font-size:13px;white-space:nowrap">No stories yet — tap + to post first story</div>`;
 } else {
-  storiesEl.innerHTML = stories.map(s=>`
-    <div class="story">
-      <img src="${s.userPic || 'https://via.placeholder.com/60'}">
+  html += stories.map((s,i)=>`
+    <div class="story" onclick="viewStory(${i})">
+      <img src="${s.image || s.userPic || 'https://via.placeholder.com/60'}">
       <p>${s.username}</p>
     </div>`).join('');
 }
+storiesEl.innerHTML = html;
 
-// === REAL FEED - EMPTY IF NONE ===
+function viewStory(i){
+  let s = stories[i];
+  document.getElementById('viewerImg').src = s.image || s.userPic;
+  document.getElementById('viewerName').textContent = s.username;
+  document.getElementById('storyViewer').style.display='flex';
+}
+
+// === REAL STORY CREATE ===
+document.getElementById('storyFile').addEventListener('change', e=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    let all = JSON.parse(localStorage.getItem('vibeloop_stories')||'[]');
+    all.unshift({username: me.username, email: me.email, userPic: r.result, image: r.result, time: Date.now()});
+    localStorage.setItem('vibeloop_stories', JSON.stringify(all));
+    alert('Story posted! Real story.');
+    location.reload();
+  };
+  r.readAsDataURL(file);
+});
+
+// === REAL FEED ===
 const feed = document.getElementById('feed');
 if(posts.length===0){
   feed.innerHTML = `
@@ -117,7 +155,6 @@ if(posts.length===0){
   </div>`).join('');
 }
 
-// === REAL LIKE ===
 function likePost(i){
   let p = posts[i];
   p.likedBy = p.likedBy || [];
@@ -135,7 +172,6 @@ function likePost(i){
   savePosts(); location.reload();
 }
 
-// === REAL COMMENT ===
 function addComment(i){
   let inp = document.getElementById('cmt-'+i);
   let text = inp.value.trim();
@@ -149,7 +185,6 @@ function addComment(i){
   savePosts(); location.reload();
 }
 
-// === REAL SHARE ===
 function sharePost(i){
   posts[i].shares = (posts[i].shares || 0) + 1;
   savePosts();
@@ -159,7 +194,6 @@ function sharePost(i){
   location.reload();
 }
 
-// === REAL NOTIFICATION COUNT ===
 let unread = notifications.filter(n=>!n.read).length;
 if(unread>0){
   document.getElementById('notifCount').innerHTML = `<span class="notif-dot">${unread}</span>`;
