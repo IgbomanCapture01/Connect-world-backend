@@ -1,176 +1,21 @@
 <!DOCTYPE html>
-<html>
-<head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VibeLoop - Notifications</title>
-<style>
-  *{margin:0;padding:0;box-sizing:border-box}
-  body{background:#F2F2F2;font-family:Arial, sans-serif;display:flex;justify-content:center}
-  .phone{width:100%;max-width:420px;background:white;min-height:100vh;padding:16px 18px 90px 18px;position:relative}
-  .top{display:flex;align-items:center;justify-content:space-between}
-  .top h1{font-size:26px;flex:1;text-align:center}
-  .top span{font-size:26px;cursor:pointer}
-  .tabs{display:flex;justify-content:space-around;margin-top:18px;border-bottom:1px solid #eee;padding-bottom:10px}
-  .tabs span{font-size:19px;font-weight:700;cursor:pointer;color:#666;padding-bottom:6px}
-  .tabs span.active{color:#4F21D8;border-bottom:3px solid #4F21D8}
-  .top-actions{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
-  .top-actions small{color:#666}
-  .top-actions button{border:none;background:#F3F4F6;padding:7px 12px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer}
-  .notif{display:flex;gap:12px;padding:16px 12px;border-radius:14px;margin-top:10px;cursor:pointer;position:relative;background:#F9FAFB}
-  .notif.read{background:white}
-  .notif .dot{width:10px;height:10px;background:#4F21D8;border-radius:50%;flex-shrink:0;margin-top:18px}
-  .notif.read .dot{background:transparent}
-  .notif .icon{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;overflow:hidden}
-  .notif .icon img{width:100%;height:100%;object-fit:cover}
-  .notif .txt{flex:1}
-  .notif .txt b{font-size:16px;line-height:1.4}
-  .notif .txt p{color:#666;font-size:14px;margin-top:4px}
-  .notif .time{font-size:13px;color:#888;text-align:right;white-space:nowrap}
-  .notif .thumb{width:44px;height:44px;border-radius:10px;object-fit:cover;flex-shrink:0}
-  .follow-btn{margin-top:8px;padding:7px 14px;border-radius:20px;border:none;background:#4F21D8;color:white;font-weight:700;font-size:13px;cursor:pointer}
-  .follow-btn.following{background:#E5E7EB;color:#111}
-  .like-btn{margin-top:8px;padding:7px 12px;border-radius:20px;border:1px solid #ddd;background:white;font-size:13px;cursor:pointer}
-  .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;background:white;display:flex;justify-content:space-around;align-items:center;padding:12px 10px;border-top:1px solid #eee;z-index:50}
-  .nav span{font-size:28px;cursor:pointer}
-  .nav .add{background:#4F21D8;color:white;width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:32px}
-  .nav .active{color:#4F21D8}
-  .nav .heart-active{background:#4F21D8;color:white;width:54px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center}
-  #toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#111;color:white;padding:10px 18px;border-radius:20px;font-size:14px;display:none;z-index:200}
-</style>
-</head>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Notifications</title>
+<style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#f8f8f8;padding-bottom:80px}.top{padding:14px;background:white;font-weight:800;font-size:18px;border-bottom:1px solid #eee;position:sticky;top:0}.item{display:flex;gap:12px;padding:14px;background:white;border-bottom:1px solid #eee;align-items:center}.item img{width:44px;height:44px;border-radius:50%;object-fit:cover}.item p{font-size:14px;line-height:1.4}.item span{font-size:11px;color:#888}.empty{text-align:center;padding:60px 20px;background:white;margin:12px;border-radius:14px}.empty p{color:#666;line-height:1.5}.bottom{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:12px 0;border-top:1px solid #eee;font-size:22px}.bottom a{text-decoration:none}</style></head>
 <body>
-<div class="phone">
-  <div class="top"><h1>Notifications <span id="totalBadge" style="background:#E11D48;color:white;font-size:12px;padding:2px 8px;border-radius:10px;vertical-align:middle">5</span></h1><span onclick="window.location.href='settings.html'">⚙️</span></div>
-
-  <div class="tabs">
-    <span id="tabAll" class="active" onclick="setTab('all',this)">All</span>
-    <span id="tabLikes" onclick="setTab('like',this)">Likes</span>
-    <span id="tabFollows" onclick="setTab('follow',this)">Follows</span>
-  </div>
-
-  <div class="top-actions"><small id="unreadText">5 unread • Tap a notification to open it</small><button onclick="markAllRead()">Mark all as read</button></div>
-
-  <div id="list">
-    <!-- LIKE -->
-    <div class="notif" data-type="like" data-id="1" onclick="openNotif(this,'home.html')">
-      <span class="dot"></span><div class="icon" style="background:#FEE2E2">❤️</div>
-      <div class="txt"><b>Mia liked your post</b><p>2m ago</p><button class="like-btn" onclick="event.stopPropagation();toggleLike(this)">❤️ Liked • Tap to unlike</button></div>
-      <img class="thumb" src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=200&q=80">
-    </div>
-
-    <!-- FOLLOW -->
-    <div class="notif" data-type="follow" data-id="2" onclick="openNotif(this,'profile.html')">
-      <span class="dot"></span><div class="icon"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&q=80"></div>
-      <div class="txt"><b>Jordan started following you</b><p>12m ago</p><button class="follow-btn" onclick="event.stopPropagation();toggleFollow(this,'Jordan')">Follow Back</button></div>
-      <span class="time"></span>
-    </div>
-
-    <!-- COMMENT -->
-    <div class="notif" data-type="comment" data-id="3" onclick="openNotif(this,'home.html')">
-      <span class="dot"></span><div class="icon" style="background:#DBEAFE">💬</div>
-      <div class="txt"><b>Dev commented: "Looks amazing! 🔥" on your post</b><p>34m ago</p></div>
-      <span class="time"></span>
-    </div>
-
-    <!-- MENTION -->
-    <div class="notif" data-type="comment" data-id="4" onclick="openNotif(this,'home.html')">
-      <span class="dot"></span><div class="icon" style="background:#EDE9FE">💬</div>
-      <div class="txt"><b>Emma mentioned you in a comment: "@alexvibes you have to see this!"</b><p>1h ago</p></div>
-      <span class="time"></span>
-    </div>
-
-    <!-- LIKE GROUP -->
-    <div class="notif read" data-type="like" data-id="5" onclick="openNotif(this,'home.html')">
-      <span class="dot"></span><div class="icon"><img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&q=80"></div>
-      <div class="txt"><b>You and 23 others liked Sophia Travels' photo</b><p>3h ago</p><button class="like-btn" onclick="event.stopPropagation();toggleLike(this)">❤️ Liked</button></div>
-      <img class="thumb" src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=200&q=80">
-    </div>
-
-    <!-- FOLLOW 2 -->
-    <div class="notif read" data-type="follow" data-id="6" onclick="openNotif(this,'profile.html')">
-      <span class="dot"></span><div class="icon" style="background:#E5E7EB;font-size:26px">👤</div>
-      <div class="txt"><b>New follower: TravelGuide started following you</b><p>Yesterday</p><button class="follow-btn" onclick="event.stopPropagation();toggleFollow(this,'TravelGuide')">Follow Back</button></div>
-      <span class="time"></span>
-    </div>
-  </div>
-  <p id="empty" style="text-align:center;color:#888;margin-top:20px;display:none">No notifications here yet.</p>
-</div>
-
-<div id="toast"></div>
-
-<div class="nav">
-  <span onclick="window.location.href='home.html'">🏠</span>
-  <span onclick="window.location.href='explore.html'">🔍</span>
-  <span class="add" onclick="window.location.href='create.html'">+</span>
-  <span class="heart-active">💜</span>
-  <span onclick="window.location.href='profile.html'">👤</span>
-</div>
-
+<div class="top">❤️ Notifications</div>
+<div id="list"></div>
+<div class="bottom"><a href="home.html">🏠</a><a href="explore.html">🔍</a><a href="create.html">➕</a><a href="notifications.html">❤️</a><a href="profile.html">👤</a></div>
 <script>
-  function showToast(m){ var t=document.getElementById('toast'); t.innerText=m; t.style.display='block'; setTimeout(function(){t.style.display='none'},2000); }
-  function updateCount(){
-    var unread = document.querySelectorAll('.notif:not(.read)').length;
-    document.getElementById('totalBadge').innerText = unread;
-    document.getElementById('totalBadge').style.display = unread===0 ? 'none' : 'inline';
-    document.getElementById('unreadText').innerText = unread===0 ? 'All caught up! 🎉' : unread+' unread • Tap a notification to open it';
-    // Update home badge too (template logic)
-    localStorage.setItem('vibeloop_unread', unread);
-  }
-  function setTab(type,el){
-    document.querySelectorAll('.tabs span').forEach(function(s){ s.classList.remove('active'); });
-    el.classList.add('active');
-    var shown=0;
-    document.querySelectorAll('.notif').forEach(function(n){
-      var show = (type==='all') || (n.getAttribute('data-type')===type) || (type==='like' && n.getAttribute('data-type')==='like');
-      // Follows tab shows only follow, Likes shows only like, All shows all
-      if(type==='follow') show = n.getAttribute('data-type')==='follow';
-      if(type==='like') show = n.getAttribute('data-type')==='like';
-      if(type==='all') show = true;
-      n.style.display = show ? 'flex' : 'none';
-      if(show) shown++;
-    });
-    document.getElementById('empty').style.display = shown===0 ? 'block' : 'none';
-    if(type==='like') showToast('Showing only Likes ❤️');
-    if(type==='follow') showToast('Showing only Follows 👤');
-    if(type==='all') showToast('Showing all notifications');
-  }
-  function openNotif(el,page){
-    el.classList.add('read');
-    updateCount();
-    // Template: In real app, this would open that exact post / profile from database
-    // Here we use the template data - Mia's like opens your post, Jordan's follow opens his profile
-    var text = el.querySelector('.txt b').innerText;
-    showToast('Opening: '+text);
-    setTimeout(function(){ window.location.href=page; },600);
-  }
-  function toggleFollow(btn,name){
-    if(btn.innerText==='Follow Back'){
-      btn.innerText='Following ✓'; btn.classList.add('following'); showToast('You followed '+name+' back!');
-      // Real template logic: Increase following count
-      var f = parseInt(localStorage.getItem('vibeloop_following') || '890'); localStorage.setItem('vibeloop_following', f+1);
-    } else {
-      btn.innerText='Follow Back'; btn.classList.remove('following'); showToast('Unfollowed '+name);
-    }
-  }
-  function toggleLike(btn){
-    if(btn.innerText.includes('Liked')){
-      btn.innerText='♡ Like'; showToast('Unliked');
-    } else {
-      btn.innerText='❤️ Liked • Tap to unlike'; showToast('Liked! ❤️');
-    }
-  }
-  function markAllRead(){
-    document.querySelectorAll('.notif').forEach(function(n){ n.classList.add('read'); });
-    updateCount(); showToast('All marked as read');
-  }
-  updateCount();
-  // Template demo: When a real user logs in, new notifications would appear here
-  // Example: If someone likes your new post in Home, we add it here automatically
-  var newPosts = JSON.parse(localStorage.getItem('vibeloop_posts') || '[]');
-  if(newPosts.length>0){
-    // Don't duplicate - just show toast that template is live
-    console.log('Template is live - user has '+newPosts.length+' posts');
-  }
-</script>
-</body>
-        </html>
+const me = JSON.parse(localStorage.getItem('vibeloop_user')||'null');
+if(!me) window.location.href='login.html';
+let notifs = JSON.parse(localStorage.getItem('vibeloop_notifications')||'[]');
+const list = document.getElementById('list');
+if(notifs.length===0){
+  list.innerHTML = `<div class="empty"><div style="font-size:50px">🔔</div><h3 style="margin:10px 0">No notifications yet</h3><p>When a real person likes or comments on your post,<br>you will see it here.</p></div>`;
+} else {
+  list.innerHTML = notifs.map(n=>`<div class="item"><img src="https://via.placeholder.com/44"><div><p>${n.text}</p><span>${new Date(n.time).toLocaleString()}</span></div></div>`).join('');
+  // mark all as read - real
+  notifs = notifs.map(n=>({...n, read:true}));
+  localStorage.setItem('vibeloop_notifications', JSON.stringify(notifs));
+}
+</script></body></html>
