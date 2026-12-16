@@ -1,41 +1,83 @@
 <!DOCTYPE html>
 <html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Create</title>
-<style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#f8f8f8;padding:16px;padding-bottom:80px}.box{background:white;padding:18px;border-radius:14px}input,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bottom:12px}button{width:100%;background:#4F21D8;color:white;border:none;padding:14px;border-radius:10px;font-weight:800}img#prev,video#prevV{width:100%;border-radius:10px;margin-bottom:12px;display:none}.bottom{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:12px 0;border-top:1px solid #eee;font-size:22px}.bottom a{text-decoration:none}</style></head>
+<style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#f8f8f8;padding:16px;padding-bottom:80px}.box{background:white;padding:18px;border-radius:14px}input,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bottom:12px}button{width:100%;background:#4F21D8;color:white;border:none;padding:14px;border-radius:10px;font-weight:800}img#prev,video#prevV{width:100%;border-radius:10px;margin-bottom:12px;display:none}.progress{height:8px;background:#eee;border-radius:10px;overflow:hidden;display:none;margin-bottom:10px}.progress div{height:100%;width:0%;background:#4F21D8;transition:width .2s}.status{text-align:center;font-size:13px;color:#666;margin-top:8px}.bottom{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:12px 0;border-top:1px solid #eee;font-size:22px}.bottom a{text-decoration:none}</style></head>
 <body>
 <div class="box"><h2>Create Real Post</h2>
 <input type="file" id="file" accept="image/*,video/*">
 <img id="prev"><video id="prevV" controls></video>
 <textarea id="caption" placeholder="Write a caption..."></textarea>
-<button id="postBtn" onclick="postNow()">Post Now to Cloudinary</button>
-<div id="status" style="text-align:center;font-size:13px;color:#666;margin-top:10px"></div></div>
+<div class="progress" id="progBar"><div id="progFill"></div></div>
+<div class="status" id="status"></div>
+<button id="postBtn" onclick="postNow()">Post Now</button></div>
 <div class="bottom"><a href="home.html">🏠</a><a href="explore.html">🔍</a><a href="create.html">➕</a><a href="notifications.html">❤️</a><a href="profile.html">👤</a></div>
 <script>
 const API = 'https://connect-world-backend-production-654608bd.up.railway.app';
 const me = JSON.parse(localStorage.getItem('vibeloop_user')||'null');
 if(!me) window.location.href='login.html';
 let file = null;
+let compressedFile = null;
 document.getElementById('file').addEventListener('change', e=>{
   file = e.target.files[0]; if(!file) return;
-  const url = URL.createObjectURL(file);
-  if(file.type.startsWith('video')){ const v=document.getElementById('prevV'); v.src=url; v.style.display='block'; document.getElementById('prev').style.display='none'; }
-  else { const p=document.getElementById('prev'); p.src=url; p.style.display='block'; document.getElementById('prevV').style.display='none'; }
-  document.getElementById('status').textContent = 'Ready ✅ Tap Post Now';
+  // If video, don't compress, use as is. If photo, compress FAST
+  if(file.type.startsWith('video')){
+    compressedFile = file;
+    const v=document.getElementById('prevV'); v.src=URL.createObjectURL(file); v.style.display='block'; document.getElementById('prev').style.display='none';
+    document.getElementById('status').textContent = 'Video ready ✅';
+    return;
+  }
+  document.getElementById('status').textContent = 'Compressing...';
+  const r = new FileReader();
+  r.onload = ()=>{
+    const img = new Image();
+    img.onload = ()=>{
+      const canvas = document.createElement('canvas');
+      let w=img.width,h=img.height,max=1000;
+      if(w>max){h=h*max/w;w=max;} if(h>max){w=w*max/h;h=max;}
+      canvas.width=w; canvas.height=h;
+      canvas.getContext('2d').drawImage(img,0,0,w,h);
+      canvas.toBlob(b=>{
+        compressedFile = new File([b], 'photo.jpg', {type:'image/jpeg'});
+        const p=document.getElementById('prev'); p.src=URL.createObjectURL(compressedFile); p.style.display='block';
+        document.getElementById('status').textContent = 'Photo ready ✅ Sharp & Fast';
+      },'image/jpeg',0.75);
+    };
+    img.src=r.result;
+  };
+  r.readAsDataURL(file);
 });
+function uploadWithProgress(fd){
+  return new Promise((resolve,reject)=>{
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', API+'/upload');
+    xhr.upload.onprogress = e=>{
+      if(e.lengthComputable){
+        let pct = Math.round(e.loaded/e.total*100);
+        document.getElementById('progBar').style.display='block';
+        document.getElementById('progFill').style.width = pct+'%';
+        document.getElementById('status').textContent = 'Uploading... '+pct+'%';
+      }
+    };
+    xhr.onload = ()=>{ if(xhr.status>=200&&xhr.status<300) resolve(JSON.parse(xhr.responseText)); else reject(new Error('Upload failed')); };
+    xhr.onerror = ()=> reject(new Error('Network error'));
+    xhr.send(fd);
+  });
+}
 async function postNow(){
   let caption = document.getElementById('caption').value.trim();
-  if(!file && !caption){ alert('Add photo/video or caption'); return; }
-  document.getElementById('status').textContent = 'Uploading to Cloudinary... please wait';
-  document.getElementById('postBtn').disabled = true;
+  if(!compressedFile && !caption){ alert('Add photo/video or caption'); return; }
+  document.getElementById('postBtn').disabled=true;
+  document.getElementById('postBtn').textContent='Uploading...';
   try{
-    let imageUrl = '';
-    if(file){
-      const fd = new FormData(); fd.append('file', file);
-      const up = await (await fetch(API+'/upload', {method:'POST', body:fd})).json();
+    let imageUrl='';
+    if(compressedFile){
+      const fd=new FormData(); fd.append('file', compressedFile);
+      const up = await uploadWithProgress(fd);
       imageUrl = up.url;
+      document.getElementById('status').textContent='Saving post... 100%';
     }
-    await fetch(API+'/posts', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username:me.username, email:me.email, image:imageUrl, caption:caption})});
-    alert('Posted to Cloudinary! Real post saved in cloud.');
+    await fetch(API+'/posts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:me.username,email:me.email,image:imageUrl,caption:caption})});
+    document.getElementById('status').textContent='Posted! ✅';
     window.location.href='home.html';
-  }catch(err){ alert('Upload failed: '+err.message); document.getElementById('postBtn').disabled=false; }
+  }catch(err){ alert('Upload failed: '+err.message); document.getElementById('postBtn').disabled=false; document.getElementById('postBtn').textContent='Post Now'; }
 }
 </script></body></html>
