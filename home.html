@@ -86,7 +86,6 @@ function saveNotifs(){ localStorage.setItem('vibeloop_notifications', JSON.strin
 
 // === REAL STORIES ===
 const storiesEl = document.getElementById('stories');
-// Always show YOUR Add button first
 let html = `<div class="story-add" onclick="document.getElementById('storyFile').click()"><div>+</div><p>Your Story</p></div>`;
 if(stories.length===0){
   html += `<div style="padding:14px;color:#888;font-size:13px;white-space:nowrap">No stories yet — tap + to post first story</div>`;
@@ -106,18 +105,37 @@ function viewStory(i){
   document.getElementById('storyViewer').style.display='flex';
 }
 
-// === REAL STORY CREATE ===
+// === REAL STORY CREATE - COMPRESSED ===
 document.getElementById('storyFile').addEventListener('change', e=>{
   const file = e.target.files[0];
-  if(!file) return;
+  if(!file){ alert('No file picked'); return; }
+  alert('Uploading story... please wait');
   const r = new FileReader();
   r.onload = ()=>{
-    let all = JSON.parse(localStorage.getItem('vibeloop_stories')||'[]');
-    all.unshift({username: me.username, email: me.email, userPic: r.result, image: r.result, time: Date.now()});
-    localStorage.setItem('vibeloop_stories', JSON.stringify(all));
-    alert('Story posted! Real story.');
-    location.reload();
+    const img = new Image();
+    img.onload = ()=>{
+      try{
+        const canvas = document.createElement('canvas');
+        let w = img.width, h = img.height;
+        let max = 800;
+        if(w > max){ h = h * max / w; w = max; }
+        if(h > max){ w = w * max / h; h = max; }
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        const compressed = canvas.toDataURL('image/jpeg', 0.7);
+        let all = JSON.parse(localStorage.getItem('vibeloop_stories')||'[]');
+        all.unshift({username: me.username, email: me.email, userPic: compressed, image: compressed, time: Date.now()});
+        localStorage.setItem('vibeloop_stories', JSON.stringify(all));
+        alert('Story posted! Real story.');
+        location.reload();
+      }catch(err){
+        alert('Storage full - delete old posts/stories first. Error: ' + err.message);
+      }
+    };
+    img.onerror = ()=> alert('This photo cannot be read, try another photo');
+    img.src = r.result;
   };
+  r.onerror = ()=> alert('Could not read file');
   r.readAsDataURL(file);
 });
 
