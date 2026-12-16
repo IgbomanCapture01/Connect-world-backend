@@ -110,7 +110,16 @@
   document.getElementById('videoAvatar').src = chatImg;
   document.getElementById('voiceAvatar').src = chatImg;
 
-  function showToast(m){ var t=document.getElementById('toast'); t.innerText=m; t.style.display='block'; setTimeout(function(){t.style.display='none'},2000); }
+ var params = new URLSearchParams(window.location.search);
+var chatName = params.get('name') || 'Sophia Travels';
+var chatImg = params.get('img') || 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&q=80';
+// Set name + photo from Messages
+document.querySelectorAll('.head b').forEach(function(b){ b.innerText = chatName; });
+document.querySelectorAll('.head img').forEach(function(im){ im.src = chatImg; });
+document.querySelectorAll('.call img').forEach(function(im){ im.src = chatImg; });
+document.querySelectorAll('.call h2').forEach(function(h){ h.innerText = chatName; });
+  
+ function showToast(m){ var t=document.getElementById('toast'); t.innerText=m; t.style.display='block'; setTimeout(function(){t.style.display='none'},2000); }
   function closePopup(id){ document.getElementById(id).style.display='none'; }
   function scrollDown(){ var b=document.getElementById('msgsBox'); b.scrollTop=b.scrollHeight; }
   function timeNow(){ var d=new Date(); var h=d.getHours(); var m=d.getMinutes(); if(m<10) m='0'+m; var ampm=h>=12?'PM':'AM'; h=h%12; if(h===0) h=12; return h+':'+m+' '+ampm; }
