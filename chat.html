@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VibeLoop - Chat</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#F2F2F2;font-family:Arial, sans-serif;display:flex;justify-content:center}
+  .phone{width:100%;max-width:420px;background:white;height:100vh;position:relative;display:flex;flex-direction:column;overflow:hidden}
+  .head{display:flex;align-items:center;gap:10px;padding:14px 14px;border-bottom:1px solid #eee}
+  .head span{font-size:24px;cursor:pointer}
+  .head img{width:44px;height:44px;border-radius:50%;object-fit:cover;cursor:pointer;border:2px solid #4F21D8;padding:1px}
+  .head .name{flex:1;cursor:pointer}
+  .head .name b{font-size:17px;display:block}
+  .head .name small{color:#22C55E;font-size:12px}
+  .head .icons{display:flex;gap:14px;font-size:22px}
+  .head .icons span{cursor:pointer}
+  .msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:#F9FAFB}
+  .msg{max-width:80%;padding:10px 14px;border-radius:18px;font-size:15px;line-height:1.4}
+  .msg.them{background:white;border:1px solid #eee;align-self:flex-start;border-bottom-left-radius:4px}
+  .msg.me{background:#4F21D8;color:white;align-self:flex-end;border-bottom-right-radius:4px}
+  .msg small{display:block;font-size:11px;opacity:0.6;margin-top:4px;text-align:right}
+  .msg img{width:100%;max-width:220px;border-radius:12px;display:block;cursor:pointer;margin-bottom:6px}
+  .msg video{width:100%;max-width:220px;border-radius:12px;display:block}
+  .voice{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.2);padding:8px 10px;border-radius:20px;cursor:pointer}
+  .voice.them{background:#EEE}
+  .date{text-align:center;color:#888;font-size:12px;margin:6px 0}
+  .typing{font-size:13px;color:#4F21D8;font-style:italic;display:none}
+  .send{display:flex;align-items:center;gap:8px;padding:10px;border-top:1px solid #eee;background:white}
+  .send input{flex:1;padding:12px;border-radius:20px;border:1px solid #ddd;outline:none;font-size:15px}
+  .send span{font-size:24px;cursor:pointer}
+  .send button{background:#4F21D8;color:white;border:none;width:44px;height:44px;border-radius:50%;font-size:20px;cursor:pointer;flex-shrink:0}
+  .send button.rec{background:#E11D48}
+  .popup{display:none;position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;height:100vh;background:rgba(0,0,0,0.9);z-index:99;align-items:center;justify-content:center;flex-direction:column;padding:20px;color:white;text-align:center}
+  .popup img{width:100%;max-height:70vh;object-fit:contain;border-radius:12px}
+  .popup button{padding:12px 20px;border:none;border-radius:12px;background:white;color:#111;font-weight:800;margin-top:14px}
+  .call-avatar{width:120px;height:120px;border-radius:50%;object-fit:cover;border:4px solid white}
+  .call-btns{display:flex;gap:16px;margin-top:24px}
+  .call-btns button{width:60px;height:60px;border-radius:50%;border:none;font-size:26px;cursor:pointer}
+  .end{background:#E11D48;color:white}
+  #toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#111;color:white;padding:10px 18px;border-radius:20px;font-size:14px;display:none;z-index:200}
+  #recIndicator{color:#E11D48;font-size:12px;font-weight:800;display:none;text-align:center;padding:4px}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="head">
+    <span onclick="window.location.href='messages.html'">‹</span>
+    <img id="chatAvatar" onclick="openProfile()" src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&q=80">
+    <div class="name" onclick="openProfile()"><b id="chatName">Sophia Travels</b><small>● Online</small></div>
+    <div class="icons"><span onclick="startVideoCall()">📹</span><span onclick="startVoiceCall()">📞</span><span onclick="openMenu()">•••</span></div>
+  </div>
+
+  <div class="msgs" id="msgsBox">
+    <div class="msg them">Hey! Are we still on for the hike this weekend?<small>10:12 AM</small></div>
+    <div class="msg them">I found a new trail that has amazing views 🌿<small>10:12 AM</small></div>
+    <div class="msg me">Yes! That sounds perfect 😍<small>10:14 AM</small></div>
+    <div class="msg me">Can't wait to check out the new spot!<small>10:14 AM</small></div>
+    <div class="msg them"><img onclick="viewPhoto(this.src)" src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80">This is the view from last time 😍<small>10:15 AM</small></div>
+    <div class="date">Today 10:16 AM</div>
+    <div class="msg me">Wow that's stunning! Let's go— see you Saturday at 9?<small>10:16 AM</small></div>
+    <div class="msg them">Perfect! Bring your camera 📸<small>10:17 AM</small></div>
+  </div>
+  <p class="typing" id="typingText" style="padding:0 14px 6px">Sophia is typing...</p>
+  <div id="recIndicator">● Recording voice note... Tap 🎤 again to send</div>
+
+  <div class="send">
+    <span onclick="document.getElementById('photoInput').click()">📷</span>
+    <input id="msgInput" placeholder="Type a message..." onkeypress="if(event.key==='Enter') sendMsg()">
+    <span id="micBtn" onclick="toggleVoiceNote()">🎤</span>
+    <span onclick="document.getElementById('galleryInput').click()">🖼️</span>
+    <button onclick="sendMsg()">➤</button>
+  </div>
+  <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none" onchange="sendPhoto(event)">
+  <input type="file" id="galleryInput" accept="image/*,video/*" style="display:none" onchange="sendMedia(event)">
+</div>
+
+<!-- VIEW PHOTO -->
+<div class="popup" id="photoPopup"><img id="bigPhoto" src=""><p id="photoCaption" style="margin-top:10px">Photo from Sophia</p><button onclick="closePopup('photoPopup')">Close</button><button onclick="downloadPhoto()">⬇️ Save Photo</button></div>
+
+<!-- VIDEO CALL -->
+<div class="popup" id="videoPopup">
+  <img class="call-avatar" id="videoAvatar" src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=300&q=80">
+  <h2 id="videoName" style="margin-top:14px">Sophia Travels</h2><p id="videoStatus">Calling...</p>
+  <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80" style="width:100%;max-height:35vh;object-fit:cover;margin-top:16px;border-radius:14px">
+  <div class="call-btns"><button onclick="showToast('Muted')">🔇</button><button onclick="showToast('Camera off')">📷</button><button class="end" onclick="endCall('videoPopup')">📞</button></div>
+</div>
+
+<!-- VOICE CALL -->
+<div class="popup" id="voicePopup">
+  <img class="call-avatar" id="voiceAvatar" src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=300&q=80">
+  <h2 id="voiceName" style="margin-top:14px">Sophia Travels</h2><p id="voiceStatus">Calling...</p><p style="font-size:40px;margin-top:20px">🎙️</p>
+  <div class="call-btns"><button onclick="showToast('Muted')">🔇</button><button onclick="showToast('Speaker on')">🔊</button><button class="end" onclick="endCall('voicePopup')">📞</button></div>
+</div>
+
+<!-- MENU -->
+<div class="popup" id="menuPopup" style="background:rgba(0,0,0,0.6);justify-content:flex-end"><div style="background:white;color:#111;width:100%;border-radius:20px 20px 0 0;padding:20px"><h3>Chat Options</h3><button style="width:100%;padding:13px;margin-top:10px;border-radius:12px;border:1px solid #ddd;background:white;font-weight:700" onclick="openProfile()">👤 View Profile</button><button style="width:100%;padding:13px;margin-top:10px;border-radius:12px;border:1px solid #ddd;background:white;font-weight:700" onclick="showToast('Search in chat opened');closePopup('menuPopup')">🔍 Search in Chat</button><button style="width:100%;padding:13px;margin-top:10px;border-radius:12px;border:1px solid #ddd;background:white;font-weight:700" onclick="showToast('Muted');closePopup('menuPopup')">🔕 Mute</button><button style="width:100%;padding:13px;margin-top:10px;border-radius:12px;background:#4F21D8;color:white;border:none;font-weight:800" onclick="closePopup('menuPopup')">Close</button></div></div>
+
+<div id="toast"></div>
+
+<script>
+  var recording = false;
+  var params = new URLSearchParams(window.location.search);
+  var chatName = params.get('name') || 'Sophia Travels';
+  var chatImg = params.get('img') || 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&q=80';
+  document.getElementById('chatName').innerText = chatName;
+  document.getElementById('chatAvatar').src = chatImg;
+  document.getElementById('videoName').innerText = chatName;
+  document.getElementById('voiceName').innerText = chatName;
+  document.getElementById('videoAvatar').src = chatImg;
+  document.getElementById('voiceAvatar').src = chatImg;
+
+  function showToast(m){ var t=document.getElementById('toast'); t.innerText=m; t.style.display='block'; setTimeout(function(){t.style.display='none'},2000); }
+  function closePopup(id){ document.getElementById(id).style.display='none'; }
+  function scrollDown(){ var b=document.getElementById('msgsBox'); b.scrollTop=b.scrollHeight; }
+  function timeNow(){ var d=new Date(); var h=d.getHours(); var m=d.getMinutes(); if(m<10) m='0'+m; var ampm=h>=12?'PM':'AM'; h=h%12; if(h===0) h=12; return h+':'+m+' '+ampm; }
+  function sendMsg(){
+    var v=document.getElementById('msgInput').value.trim(); if(!v) return;
+    document.getElementById('msgsBox').innerHTML += '<div class="msg me">'+v+'<small>'+timeNow()+'</small></div>';
+    document.getElementById('msgInput').value=''; scrollDown();
+    showTyping();
+    setTimeout(function(){
+      hideTyping();
+      document.getElementById('msgsBox').innerHTML += '<div class="msg them">Love it! Let\'s do it 😍<small>'+timeNow()+'</small></div>';
+      scrollDown();
+    },1800);
+  }
+  function showTyping(){ document.getElementById('typingText').style.display='block'; }
+  function hideTyping(){ document.getElementById('typingText').style.display='none'; }
+  function sendPhoto(e){
+    var file=e.target.files[0]; if(!file) return;
+    var url=URL.createObjectURL(file);
+    document.getElementById('msgsBox').innerHTML += '<div class="msg me"><img onclick="viewPhoto(this.src)" src="'+url+'">Sent a photo<small>'+timeNow()+'</small></div>';
+    scrollDown(); showToast('Photo sent!');
+    setTimeout(function(){ document.getElementById('msgsBox').innerHTML += '<div class="msg them">Nice photo! 😍<small>'+timeNow()+'</small></div>'; scrollDown(); },1500);
+  }
+  function sendMedia(e){
+    var file=e.target.files[0]; if(!file) return;
+    var url=URL.createObjectURL(file);
+    if(file.type.startsWith('video')){
+      document.getElementById('msgsBox').innerHTML += '<div class="msg me"><video controls src="'+url+'"></video>Sent a video<small>'+timeNow()+'</small></div>';
+      showToast('Video sent!');
+    } else {
+      document.getElementById('msgsBox').innerHTML += '<div class="msg me"><img onclick="viewPhoto(this.src)" src="'+url+'">Sent a photo<small>'+timeNow()+'</small></div>';
+      showToast('Photo sent!');
+    }
+    scrollDown();
+  }
+  function toggleVoiceNote(){
+    var btn=document.getElementById('micBtn');
+    if(!recording){ recording=true; btn.style.background='#FEE2E2'; btn.style.borderRadius='50%'; document.getElementById('recIndicator').style.display='block'; showToast('Recording... Tap mic again to send'); }
+    else {
+      recording=false; document.getElementById('recIndicator').style.display='none'; btn.style.background='transparent';
+      document.getElementById('msgsBox').innerHTML += '<div class="msg me"><div class="voice" onclick="playVoice(this)">▶️ Voice note • 0:08</div><small>'+timeNow()+'</small></div>';
+      scrollDown(); showToast('Voice note sent!');
+      setTimeout(function(){ document.getElementById('msgsBox').innerHTML += '<div class="msg them"><div class="voice them" onclick="playVoice(this)">▶️ Voice note • 0:05</div><small>'+timeNow()+'</small></div>'; scrollDown(); },1500);
+    }
+  }
+  function playVoice(el){ el.innerText='⏸️ Playing voice note...'; setTimeout(function(){ el.innerText='▶️ Voice note • 0:08'; showToast('Voice note played'); },1500); }
+  function viewPhoto(src){ document.getElementById('bigPhoto').src=src; document.getElementById('photoPopup').style.display='flex'; }
+  function downloadPhoto(){ showToast('Photo saved to gallery!'); closePopup('photoPopup'); }
+  function openProfile(){ showToast('Opening '+chatName+'\'s profile'); setTimeout(function(){ window.location.href='profile.html'; },600); }
+  function openMenu(){ document.getElementById('menuPopup').style.display='flex'; }
+  function startVideoCall(){ document.getElementById('videoStatus').innerText='Calling...'; document.getElementById('videoPopup').style.display='flex'; setTimeout(function(){ document.getElementById('videoStatus').innerText='Connected • 00:12'; showToast('Video call connected'); },2000); }
+  function startVoiceCall(){ document.getElementById('voiceStatus').innerText='Calling...'; document.getElementById('voicePopup').style.display='flex'; setTimeout(function(){ document.getElementById('voiceStatus').innerText='Connected • 00:08'; showToast('Voice call connected'); },2000); }
+  function endCall(id){ closePopup(id); showToast('Call ended'); }
+  scrollDown();
+</script>
+</body>
+    </html>
