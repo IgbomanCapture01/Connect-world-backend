@@ -6,73 +6,87 @@
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   body{
-    min-height:100vh;
-    font-family:Arial, sans-serif;
-    background: linear-gradient(180deg, #A855F7 0%, #7C3AED 35%, #6366F1 70%, #2563EB 100%);
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    padding:20px;
-    color:white;
+    min-height:100vh;font-family:Arial, sans-serif;
+    background:#F2F2F2;display:flex;justify-content:center;
   }
-  h1{font-size:48px;font-weight:800;text-align:center}
-  .sub{margin:10px 0 25px 0;font-size:16px;font-weight:600;opacity:0.9;text-align:center}
-  .card{
-    width:100%;max-width:360px;
-    background:white;
-    border-radius:22px;
-    padding:22px;
-    color:#111;
-    box-shadow:0 10px 30px rgba(0,0,0,0.25);
+  .phone{
+    width:100%;max-width:420px;background:white;
+    min-height:100vh;padding:28px 22px 20px 22px;
+    display:flex;flex-direction:column;
   }
-  .card h2{font-size:22px;margin-bottom:5px}
-  .card p{font-size:13px;color:#666;margin-bottom:15px}
-  input{
-    width:100%;padding:13px;margin:7px 0;
-    border-radius:12px;border:1px solid #ddd;
-    font-size:15px;outline:none;
+  .logo{
+    text-align:center;font-size:44px;font-weight:900;
+    color:#5B21B6;letter-spacing:-1px;margin-top:12px;
   }
-  input:focus{border-color:#7C3AED}
-  .login-btn{
-    width:100%;padding:14px;margin-top:12px;
-    border:none;border-radius:12px;
-    background: linear-gradient(90deg,#A855F7,#2563EB);
-    color:white;font-size:16px;font-weight:800;
+  h1{text-align:center;font-size:32px;margin-top:28px;color:#111}
+  .sub{text-align:center;font-size:15px;color:#333;margin-top:8px}
+  .field{
+    display:flex;align-items:center;gap:10px;
+    border:1.5px solid #E5E7EB;border-radius:12px;
+    padding:14px;margin-top:16px;
   }
-  .link{margin-top:14px;text-align:center;font-size:14px;color:#555}
-  .link a{color:#7C3AED;font-weight:800;text-decoration:none}
+  .field span{font-size:20px;background:#F3F4F6;padding:6px;border-radius:8px}
+  .field input{
+    border:none;outline:none;flex:1;font-size:16px;
+  }
+  .eye{font-size:20px;color:#9CA3AF;cursor:pointer;background:none !important;padding:0 !important}
+  .continue{
+    width:100%;margin-top:22px;padding:15px;
+    background:#4F21D8;color:white;border:none;border-radius:12px;
+    font-size:18px;font-weight:800;
+  }
+  .or{
+    display:flex;align-items:center;gap:12px;
+    color:#666;font-size:14px;margin:20px 0;
+  }
+  .or:before,.or:after{content:"";flex:1;height:1px;background:#E5E7EB}
+  .social{
+    display:flex;align-items:center;justify-content:center;gap:12px;
+    width:100%;padding:13px;border:1.5px solid #E5E7EB;
+    border-radius:12px;background:white;font-size:16px;
+    font-weight:600;margin-bottom:12px;
+  }
+  .social img{width:24px;height:24px}
+  .bottom{text-align:center;margin-top:22px;font-size:14px;color:#333;line-height:1.6}
+  .bottom a{color:#4F21D8;font-weight:900;font-size:18px}
+  #msg{text-align:center;margin-top:10px;font-size:14px;color:#4F21D8;min-height:18px}
 </style>
 </head>
 <body>
+<div class="phone">
+  <div class="logo">VibeLoop</div>
+  <h1>Welcome back</h1>
+  <p class="sub">Log in to continue to VibeLoop</p>
 
-  <h1>VibeLoop</h1>
-  <div class="sub">Welcome back, let's vibe again</div>
+  <div class="field"><span>✉️</span><input id="email" type="email" placeholder="Email"></div>
+  <div class="field"><span>🔒</span><input id="password" type="password" placeholder="Password"><span class="eye" onclick="togglePass()">👁️</span></div>
 
-  <div class="card">
-    <h2>Login</h2>
-    <p>Login to continue to your feed</p>
-    <input id="loginEmail" type="email" placeholder="Email">
-    <input id="loginPassword" type="password" placeholder="Password">
-    <button class="login-btn" id="loginBtn">Login</button>
-    <p id="loginMsg" style="text-align:center;margin-top:10px;font-size:14px;color:#7C3AED"></p>
-    <div class="link">Don't have an account? <a href="signup.html">Create Account</a></div>
-  </div>
+  <button class="continue" onclick="doLogin()">Continue</button>
+  <p id="msg"></p>
+
+  <div class="or">or continue with</div>
+
+  <button class="social" onclick="alert('Google Login coming soon')"><img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg"> Continue with Google</button>
+  <button class="social" onclick="alert('Apple Login coming soon')"><img src="https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg"> Continue with Apple</button>
+
+  <div class="bottom">Don't have account?<br><a href="signup.html">Sign up</a></div>
+</div>
 
 <script>
-  document.getElementById('loginBtn').addEventListener('click', function(){
-    var email = document.getElementById('loginEmail').value;
-    var pass = document.getElementById('loginPassword').value;
+  function togglePass(){
+    var p = document.getElementById('password');
+    p.type = p.type === 'password' ? 'text' : 'password';
+  }
+  function doLogin(){
+    var email = document.getElementById('email').value;
+    var pass = document.getElementById('password').value;
     if(!email || !pass){
-      document.getElementById('loginMsg').innerText = "Please fill all fields";
+      document.getElementById('msg').innerText = "Please enter Email and Password";
       return;
     }
-    document.getElementById('loginMsg').innerText = "Login successful! Going to Home...";
-    setTimeout(function(){
-      window.location.href = "home.html";
-    }, 1000);
-  });
+    document.getElementById('msg').innerText = "Welcome back! Going to Home...";
+    setTimeout(function(){ window.location.href = "home.html"; }, 1000);
+  }
 </script>
-
 </body>
 </html>
