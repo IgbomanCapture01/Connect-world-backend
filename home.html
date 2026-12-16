@@ -9,7 +9,7 @@
   .phone{width:100%;max-width:420px;background:white;min-height:100vh;padding-bottom:80px;position:relative}
   .top{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 10px 18px}
   .logo{font-size:32px;font-weight:900;color:#4B00D1;letter-spacing:-1px}
-  .top-icons{font-size:24px;display:flex;gap:14px}
+  .top-icons{font-size:24px;display:flex;gap:14px;align-items:center}
   .top-icons span{cursor:pointer}
   #searchBox{display:none;padding:10px 18px}
   #searchBox input{width:100%;padding:12px;border-radius:12px;border:1.5px solid #ddd;font-size:15px;outline:none}
@@ -19,6 +19,12 @@
   .story-img img{width:100%;height:100%;border-radius:50%;object-fit:cover}
   .story p{font-size:12px;margin-top:5px}
   .plus{position:absolute;bottom:0;right:0;background:#7C3AED;color:white;width:20px;height:20px;border-radius:50%;font-size:14px;border:2px solid white;display:flex;align-items:center;justify-content:center}
+  .link-bar{display:flex;align-items:center;gap:10px;margin:4px 18px 8px 18px;padding:12px 14px;border-radius:14px;cursor:pointer}
+  .link-bar b{font-size:15px}
+  .link-bar small{display:block;font-size:12px;font-weight:400;opacity:0.8}
+  .link-bar span:last-child{margin-left:auto;font-size:20px}
+  .reels-bar{background:#111;color:white}
+  .msg-bar{background:#EEF2FF;color:#1E1B4B}
   .post{padding:14px 18px;border-top:1px solid #f0f0f0}
   .post-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
   .post-head img{width:42px;height:42px;border-radius:50%;object-fit:cover;cursor:pointer}
@@ -55,6 +61,8 @@
   <div class="top">
     <div class="logo">VibeLoop</div>
     <div class="top-icons">
+      <span onclick="window.location.href='messages.html'">💬</span>
+      <span onclick="window.location.href='reels.html'">🎬</span>
       <span onclick="toggleSearch()">🔍</span>
       <span onclick="openNotif()" style="position:relative;font-size:24px">🔔<span id="topBadge" style="position:absolute;top:-6px;right:-6px;background:#E11D48;color:white;font-size:9px;font-weight:800;min-width:15px;height:15px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 3px">3</span></span>
     </div>
@@ -67,6 +75,19 @@
     <div class="story" onclick="openStory('jordan','https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=800&q=80')"><div class="story-img"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&q=80"></div><p>jordan</p></div>
     <div class="story" onclick="openStory('mia','https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&q=80')"><div class="story-img"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&q=80"></div><p>mia</p></div>
     <div class="story" onclick="openStory('dev','https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=800&q=80')"><div class="story-img"><img src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=200&q=80"></div><p>dev</p></div>
+  </div>
+
+  <div class="link-bar reels-bar" onclick="window.location.href='reels.html'">
+    <span style="font-size:28px">🎬</span>
+    <div><b>Watch Reels</b><small>Short videos • Swipe up for next</small></div>
+    <span>›</span>
+  </div>
+
+  <div class="link-bar msg-bar" onclick="window.location.href='messages.html'">
+    <span style="font-size:28px">💬</span>
+    <div><b>Messages</b><small>Sophia: Sounds great! • 9 unread</small></div>
+    <span style="background:#4F21D8;color:white;font-size:11px;font-weight:800;min-width:20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 5px">9</span>
+    <span>›</span>
   </div>
 
   <div id="myPosts"></div>
@@ -149,7 +170,6 @@
   var liked=false, count=1243;
   function doLike(){ var btn=document.getElementById('likeBtn'); liked=!liked; if(liked){btn.innerText='❤️';count++;showToast('Liked!')} else {btn.innerText='♡';count--;} document.getElementById('likeCount').innerText=count.toLocaleString()+' likes'; }
   function doSave(){ var b=document.getElementById('saveBtn'); if(b.innerText==='🔖'){b.innerText='📕';showToast('Saved!')} else {b.innerText='🔖';showToast('Removed from saved')} }
-  // Show YOUR posts from Create page at top of feed
   var myPosts = JSON.parse(localStorage.getItem('vibeloop_posts') || '[]');
   var user = JSON.parse(localStorage.getItem('vibeloop_user') || 'null');
   var userName = (user && user.name) ? user.name : 'You';
@@ -160,8 +180,7 @@
     });
     document.getElementById('myPosts').innerHTML = html;
   }
-  // If coming from Explore heart icon
   if(localStorage.getItem('openNotif')==='1'){ localStorage.removeItem('openNotif'); setTimeout(openNotif, 300); }
 </script>
 </body>
-                                                                               </html>
+</html>
