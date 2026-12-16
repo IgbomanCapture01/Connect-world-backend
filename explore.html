@@ -1,126 +1,23 @@
 <!DOCTYPE html>
-<html>
-<head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VibeLoop - Explore</title>
-<style>
-  *{margin:0;padding:0;box-sizing:border-box}
-  body{background:#F2F2F2;font-family:Arial, sans-serif;display:flex;justify-content:center}
-  .phone{width:100%;max-width:420px;background:white;min-height:100vh;padding:18px 16px 90px 16px}
-  .search{display:flex;align-items:center;gap:8px;background:#F3F4F6;padding:13px 14px;border-radius:12px}
-  .search input{border:none;outline:none;background:transparent;flex:1;font-size:15px}
-  .tabs{display:flex;gap:10px;margin-top:16px}
-  .tab{padding:9px 16px;border-radius:20px;background:#F3F4F6;font-size:15px;font-weight:600;cursor:pointer;border:none}
-  .tab.active{background:white;color:#4B00D1;box-shadow:0 0 0 1px #E5E7EB;border-bottom:3px solid #4B00D1}
-  h2{font-size:21px;margin:20px 0 12px 0}
-  .hash{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
-  .hash span{background:#C7D2FE;color:#312E81;padding:8px 12px;border-radius:8px;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
-  .card{position:relative;border-radius:12px;overflow:hidden;cursor:pointer;height:170px}
-  .card img{width:100%;height:100%;object-fit:cover;display:block}
-  .card .play{position:absolute;bottom:10px;left:10px;background:rgba(0,0,0,0.7);color:white;width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px}
-  .card .likes{position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.6);color:white;font-size:11px;padding:4px 7px;border-radius:10px}
-  #searchResult{font-size:13px;color:#666;margin-top:8px;min-height:16px}
-  .popup{display:none;position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;height:100vh;background:rgba(0,0,0,0.85);z-index:99;align-items:center;justify-content:center;flex-direction:column;padding:20px}
-  .popup img{width:100%;border-radius:14px;max-height:60vh;object-fit:cover}
-  .popup h3{color:white;margin:14px 0 6px 0}
-  .popup p{color:#ddd;font-size:14px;text-align:center}
-  .popup button{padding:12px 18px;border:none;border-radius:12px;background:white;font-weight:800;margin-top:14px}
-  .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;background:white;display:flex;justify-content:space-around;align-items:center;padding:12px 10px;border-top:1px solid #eee;z-index:50}
-  .nav span{font-size:28px;cursor:pointer}
-  .nav .add{background:#4F21D8;color:white;width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:32px}
-  .nav .active{color:#4F21D8}
-  #toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#111;color:white;padding:10px 18px;border-radius:20px;font-size:14px;display:none;z-index:200}
-</style>
-</head>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Explore</title>
+<style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#f8f8f8;padding-bottom:80px}.top{padding:12px;background:white;position:sticky;top:0}.top input{width:100%;padding:11px 14px;border:1px solid #ddd;border-radius:20px;outline:none}.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;padding:2px}.grid img{width:100%;aspect-ratio:1;object-fit:cover}.empty{text-align:center;padding:60px 20px;background:white;margin:12px;border-radius:14px}.empty p{color:#666;line-height:1.5}.bottom{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:12px 0;border-top:1px solid #eee;font-size:22px}.bottom a{text-decoration:none}</style></head>
 <body>
-<div class="phone">
-  <div class="search"><span>🔍</span><input id="searchInput" placeholder="Search for people, posts, hashtags" oninput="doSearch(this.value)"></div>
-  <p id="searchResult"></p>
-
-  <div class="tabs">
-    <button class="tab active" id="tabForYou" onclick="setTab('For You',this)">For You</button>
-    <button class="tab" id="tabTrending" onclick="setTab('Trending',this)">Trending</button>
-    <button class="tab" id="tabNearby" onclick="setTab('Nearby',this)">Nearby</button>
-  </div>
-
-  <h2>Trending hashtags</h2>
-  <div class="hash">
-    <span onclick="filterTag('#travel')">#travel</span>
-    <span onclick="filterTag('#artvibes')">#artvibes</span>
-    <span onclick="filterTag('#technews')">#technews</span>
-    <span onclick="filterTag('#foodie')">#foodie</span>
-    <span onclick="filterTag('#food')">#food</span>
-  </div>
-
-  <div class="grid" id="grid">
-    <div class="card" data-tag="foodie" onclick="openPost('Coffee Art','Food • 2.3k likes','https://images.unsplash.com/photo-1541167760496-1628856ab772?w=800&q=80')"><img src="https://images.unsplash.com/photo-1541167760496-1628856ab772?w=600&q=80"><span class="play">▶</span><span class="likes">❤️ 2.3k</span></div>
-    <div class="card" data-tag="travel" onclick="openPost('City Lights','Travel • 5.1k likes','https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=800&q=80')"><img src="https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=600&q=80"><span class="play">▶</span><span class="likes">❤️ 5.1k</span></div>
-    <div class="card" data-tag="artvibes" onclick="openPost('Street Art','Art • 1.8k likes','https://images.unsplash.com/photo-1499781350541-7783f6c6a0c8?w=800&q=80')"><img src="https://images.unsplash.com/photo-1499781350541-7783f6c6a0c8?w=600&q=80"><span class="play">▶</span><span class="likes">❤️ 1.8k</span></div>
-    <div class="card" data-tag="travel" onclick="openPost('Mountain Hike','Travel • 3.2k likes','https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&q=80')"><img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600&q=80"><span class="play">▶</span><span class="likes">❤️ 3.2k</span></div>
-    <div class="card" data-tag="technews" onclick="openPost('Alex - Creator','Tech • 4.5k likes','https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&q=80')"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=80"><span class="play">▶</span><span class="likes">❤️ 4.5k</span></div>
-    <div class="card" data-tag="food" onclick="openPost('Sweet Treats','Food • 2.9k likes','https://images.unsplash.com/photo-1488477181946-6428a0291777?w=800&q=80')"><img src="https://images.unsplash.com/photo-1488477181946-6428a0291777?w=600&q=80"><span class="play">▶</span><span class="likes">❤️ 2.9k</span></div>
-  </div>
-  <p id="emptyMsg" style="text-align:center;color:#888;margin-top:20px;display:none">No posts for this tag yet. Try another hashtag.</p>
-</div>
-
-<div class="popup" id="postPopup">
-  <img id="popupImg" src="">
-  <h3 id="popupTitle">Title</h3>
-  <p id="popupSub">Subtitle</p>
-  <div style="display:flex;gap:10px"><button onclick="likePopup()">❤️ Like</button><button onclick="closePopup()">Close</button></div>
-</div>
-
-<div id="toast"></div>
-
-<div class="nav">
-  <span onclick="window.location.href='home.html'">🏠</span>
-  <span class="active" onclick="showToast('You are on Explore')">🔍</span>
-  <span class="add" onclick="window.location.href='home.html';setTimeout(()=>{alert('Tap + in Home to create')},300)">+</span>
-  <span onclick="window.location.href='home.html';localStorage.setItem('openNotif','1')">❤️</span>
-  <span onclick="window.location.href='profile.html'">👤</span>
-</div>
-
+<div class="top"><input id="search" placeholder="Search real users / posts..." oninput="doSearch()"></div>
+<div id="content"></div>
+<div class="bottom"><a href="home.html">🏠</a><a href="explore.html">🔍</a><a href="create.html">➕</a><a href="notifications.html">❤️</a><a href="profile.html">👤</a></div>
 <script>
-  function showToast(m){ var t=document.getElementById('toast'); t.innerText=m; t.style.display='block'; setTimeout(function(){t.style.display='none'},2000); }
-  function doSearch(v){
-    document.getElementById('searchResult').innerText = v ? 'Searching for "'+v+'" ... Found 3 posts, 2 people' : '';
-    if(!v) resetGrid();
-    else {
-      var cards = document.querySelectorAll('.card');
-      cards.forEach(function(c){ c.style.display='block'; });
-      document.getElementById('emptyMsg').style.display='none';
-    }
-  }
-  function setTab(name,btn){
-    document.querySelectorAll('.tab').forEach(function(b){ b.classList.remove('active'); });
-    btn.classList.add('active');
-    if(name==='For You') showToast('Showing For You - based on your interests');
-    if(name==='Trending') showToast('Showing Trending - most liked today');
-    if(name==='Nearby') showToast('Showing Nearby - people near you');
-    resetGrid();
-    document.getElementById('searchResult').innerText = 'Showing: '+name;
-  }
-  function filterTag(tag){
-    showToast('Filtering by '+tag);
-    document.getElementById('searchInput').value = tag;
-    var found = 0;
-    document.querySelectorAll('.card').forEach(function(c){
-      if(c.getAttribute('data-tag') === tag.replace('#','')){ c.style.display='block'; found++; }
-      else { c.style.display='none'; }
-    });
-    document.getElementById('emptyMsg').style.display = found===0 ? 'block' : 'none';
-    document.getElementById('searchResult').innerText = 'Showing posts for '+tag+' ('+found+' found) - Tap a post to open it';
-  }
-  function resetGrid(){ document.querySelectorAll('.card').forEach(function(c){ c.style.display='block'; }); document.getElementById('emptyMsg').style.display='none'; }
-  function openPost(title,sub,img){
-    document.getElementById('popupTitle').innerText = title;
-    document.getElementById('popupSub').innerText = sub + ' • Tap Like to like it';
-    document.getElementById('popupImg').src = img;
-    document.getElementById('postPopup').style.display='flex';
-  }
-  function likePopup(){ showToast('Liked this post ❤️'); closePopup(); }
-  function closePopup(){ document.getElementById('postPopup').style.display='none'; }
-</script>
-</body>
-    </html>
+const me = JSON.parse(localStorage.getItem('vibeloop_user')||'null');
+if(!me) window.location.href='login.html';
+let posts = JSON.parse(localStorage.getItem('vibeloop_posts')||'[]');
+function render(list){
+  const c = document.getElementById('content');
+  if(list.length===0){ c.innerHTML = `<div class="empty"><div style="font-size:50px">🔍</div><h3 style="margin:10px 0">No posts to explore yet</h3><p>Be the first to post a real photo.<br>Real posts from real users will appear here.</p><button onclick="window.location.href='create.html'" style="margin-top:14px;background:#4F21D8;color:white;border:none;padding:12px 24px;border-radius:20px;font-weight:700">Create Post +</button></div>`; return; }
+  c.innerHTML = `<div class="grid">${list.map(p=> p.image ? `<img src="${p.image}" onclick="window.location.href='home.html'">` : '').join('')}</div>`;
+}
+function doSearch(){
+  let q = document.getElementById('search').value.toLowerCase();
+  if(!q) return render(posts);
+  render(posts.filter(p=> (p.username||'').toLowerCase().includes(q) || (p.caption||'').toLowerCase().includes(q)));
+}
+render(posts);
+</script></body></html>
