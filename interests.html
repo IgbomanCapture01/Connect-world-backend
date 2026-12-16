@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VibeLoop - Interests</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    min-height:100vh;font-family:Arial, sans-serif;
+    background:#F2F2F2;display:flex;justify-content:center;
+  }
+  .phone{
+    width:100%;max-width:420px;background:white;
+    min-height:100vh;padding:20px 22px;
+    display:flex;flex-direction:column;
+  }
+  .back{font-size:28px;cursor:pointer}
+  h1{text-align:center;font-size:32px;margin-top:18px;letter-spacing:-0.5px}
+  .sub{text-align:center;font-size:14px;margin-top:12px;line-height:1.5;color:#111}
+  .grid{
+    display:grid;grid-template-columns:1fr 1fr 1fr;
+    gap:12px;margin-top:28px;
+  }
+  .topic{
+    height:130px;border:1.5px solid #D1D5DB;border-radius:12px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:18px;color:#555;background:white;cursor:pointer;
+    text-align:center;padding:8px;
+  }
+  .topic.selected{
+    background:#3A0BE0;color:white;border-color:#3A0BE0;
+    font-weight:700;
+  }
+  .note{text-align:center;font-size:14px;color:#333;margin-top:22px}
+  .continue{
+    width:100%;margin-top:18px;padding:15px;
+    background:#3A0BE0;color:white;border:none;border-radius:12px;
+    font-size:20px;font-weight:800;
+  }
+  #msg{text-align:center;margin-top:8px;font-size:14px;color:#3A0BE0;min-height:18px}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="back" onclick="window.location.href='signup.html'">←</div>
+  <h1>What are you into?</h1>
+  <p class="sub">Select topics that interest you to personalize your feed</p>
+
+  <div class="grid" id="grid">
+    <div class="topic selected" onclick="toggle(this)">✓ Music</div>
+    <div class="topic" onclick="toggle(this)">Sports</div>
+    <div class="topic" onclick="toggle(this)">Fashion</div>
+    <div class="topic selected" onclick="toggle(this)">✓ Tech</div>
+    <div class="topic" onclick="toggle(this)">Food</div>
+    <div class="topic selected" onclick="toggle(this)">✓ Travel</div>
+    <div class="topic" onclick="toggle(this)">Gaming</div>
+    <div class="topic" onclick="toggle(this)">Art</div>
+  </div>
+
+  <p class="note">You can change these anytime</p>
+  <button class="continue" onclick="doContinue()">Continue</button>
+  <p id="msg"></p>
+</div>
+
+<script>
+  function toggle(el){
+    el.classList.toggle('selected');
+    if(el.classList.contains('selected')){
+      // Add check if not there
+      if(!el.innerText.startsWith('✓')) el.innerText = '✓ ' + el.innerText;
+    } else {
+      el.innerText = el.innerText.replace('✓ ','');
+    }
+  }
+  function doContinue(){
+    var selected = document.querySelectorAll('.topic.selected');
+    if(selected.length === 0){
+      document.getElementById('msg').innerText = "Please select at least 1 interest";
+      return;
+    }
+    var names = [];
+    selected.forEach(function(s){ names.push(s.innerText.replace('✓ ','').trim()); });
+    localStorage.setItem('vibeloop_interests', JSON.stringify(names));
+    document.getElementById('msg').innerText = "Great! " + names.join(', ') + " - Going to Home...";
+    setTimeout(function(){ window.location.href = "home.html"; }, 1000);
+  }
+</script>
+</body>
+</html>
