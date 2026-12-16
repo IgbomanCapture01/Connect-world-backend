@@ -1,164 +1,23 @@
 <!DOCTYPE html>
-<html>
-<head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VibeLoop - Profile</title>
-<style>
-  *{margin:0;padding:0;box-sizing:border-box}
-  body{background:#F2F2F2;font-family:Arial, sans-serif;display:flex;justify-content:center}
-  .phone{width:100%;max-width:420px;background:white;min-height:100vh;padding:14px 16px 90px 16px;position:relative}
-  .top{display:flex;justify-content:space-between;align-items:center;font-size:26px}
-  .top span{cursor:pointer}
-  .cover{margin-top:12px;height:140px;border-radius:14px;overflow:hidden;position:relative;cursor:pointer}
-  .cover img{width:100%;height:100%;object-fit:cover}
-  .cover span{position:absolute;bottom:8px;right:10px;background:rgba(0,0,0,0.6);color:white;font-size:12px;padding:5px 9px;border-radius:10px}
-  .avatar-wrap{text-align:center;margin-top:-42px;position:relative;z-index:2}
-  .avatar{width:92px;height:92px;border-radius:50%;border:4px solid white;object-fit:cover;box-shadow:0 0 0 3px #7C3AED;cursor:pointer}
-  h1{text-align:center;font-size:24px;margin-top:10px}
-  .handle{text-align:center;color:#666;font-size:15px;margin-top:3px}
-  .bio{text-align:center;font-size:14px;margin-top:8px;line-height:1.5}
-  .stats{display:flex;justify-content:space-around;text-align:center;margin-top:16px}
-  .stats div{cursor:pointer}
-  .stats b{font-size:20px;display:block}
-  .stats span{font-size:13px;color:#666}
-  .btns{display:flex;gap:10px;margin-top:18px}
-  .btns button{flex:1;padding:12px;border-radius:10px;border:1px solid #ddd;background:white;font-size:15px;font-weight:700;cursor:pointer}
-  .btns .edit{background:white}
-  .tabs{display:flex;justify-content:space-around;margin-top:20px;border-bottom:1px solid #eee;padding-bottom:8px}
-  .tabs span{font-size:26px;cursor:pointer;padding-bottom:6px}
-  .tabs span.active{border-bottom:3px solid #4F21D8;color:#4F21D8}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
-  .grid img{width:100%;height:160px;object-fit:cover;border-radius:10px;cursor:pointer}
-  .popup{display:none;position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;height:100vh;background:rgba(0,0,0,0.6);z-index:99;align-items:flex-end;justify-content:center}
-  .popup-card{background:white;width:100%;border-radius:20px 20px 0 0;padding:20px;max-height:80vh;overflow:auto}
-  .popup-card h3{margin-bottom:12px}
-  .popup-card input,.popup-card textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-top:10px;font-size:15px;outline:none}
-  .popup-card button{width:100%;padding:13px;margin-top:12px;border:none;border-radius:12px;background:#4F21D8;color:white;font-size:16px;font-weight:800}
-  .popup-card .gray{background:#F3F4F6;color:#111}
-  .list-item{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #eee}
-  .list-item img{width:42px;height:42px;border-radius:50%;object-fit:cover}
-  .list-item button{margin-left:auto;padding:7px 14px;border-radius:20px;border:1px solid #ddd;background:white;font-weight:700}
-  .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;background:white;display:flex;justify-content:space-around;align-items:center;padding:12px 10px;border-top:1px solid #eee;z-index:50}
-  .nav span{font-size:28px;cursor:pointer}
-  .nav .add{background:#4F21D8;color:white;width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:32px}
-  .nav .active{color:#4F21D8}
-  #toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#111;color:white;padding:10px 18px;border-radius:20px;font-size:14px;display:none;z-index:200}
-</style>
-</head>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Profile</title>
+<style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#f8f8f8;padding-bottom:80px}.top{padding:14px;background:white;text-align:center;font-weight:800}.card{background:white;padding:20px;text-align:center}.card img{width:90px;height:90px;border-radius:50%;object-fit:cover}.stats{display:flex;justify-content:space-around;padding:16px;background:white;margin-top:2px}.stats b{display:block;font-size:18px}.stats span{font-size:12px;color:#666}.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;margin-top:8px}.grid img{width:100%;aspect-ratio:1;object-fit:cover}.empty{text-align:center;padding:30px;color:#666}.bottom{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:12px 0;border-top:1px solid #eee;font-size:22px}.bottom a{text-decoration:none}</style></head>
 <body>
-<div class="phone">
-  <div class="top"><span onclick="window.location.href='home.html'">←</span><div style="display:flex;gap:14px"><span onclick="openShare()">⤴️</span><span onclick="openMenu()">•••</span></div></div>
-
-  <div class="cover" onclick="showToast('Cover photo - Tap Edit Profile to change it')"><img id="coverImg" src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=80"><span>📷 Change Cover</span></div>
-  <div class="avatar-wrap"><img id="avatarImg" class="avatar" onclick="openPost('Profile Photo','Alex Carter','https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&q=80')" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&q=80"></div>
-
-  <h1 id="displayName">Alex Carter</h1>
-  <div class="handle" id="displayHandle">@alexvibes</div>
-  <div class="bio" id="displayBio">Explorer • Photographer • Coffee & Mountains ☕🌄</div>
-
-  <div class="stats">
-    <div onclick="openList('Followers')"><b id="followerCount">12.4k</b><span>Followers</span></div>
-    <div onclick="openList('Following')"><b>890</b><span>Following</span></div>
-    <div onclick="openList('Posts')"><b id="postCount">142</b><span>Posts</span></div>
-  </div>
-
-  <div class="btns">
-    <button class="edit" onclick="openEdit()">Edit Profile</button>
-    <button onclick="openShare()">Share</button>
-  </div>
-
-  <div class="tabs">
-    <span id="tabGrid" class="active" onclick="setTab('grid',this)">▦</span>
-    <span id="tabReels" onclick="setTab('reels',this)">🎬</span>
-    <span id="tabSaved" onclick="setTab('saved',this)">🔖</span>
-  </div>
-
-  <div class="grid" id="grid">
-    <img onclick="openPost('Coffee Art','2,341 likes • 128 comments','https://images.unsplash.com/photo-1541167760496-1628856ab772?w=800&q=80')" src="https://images.unsplash.com/photo-1541167760496-1628856ab772?w=600&q=80">
-    <img onclick="openPost('City Lights','5,102 likes • 342 comments','https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=800&q=80')" src="https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=600&q=80">
-    <img onclick="openPost('Mountain Hike','3,210 likes • 210 comments','https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&q=80')" src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600&q=80">
-    <img onclick="openPost('Sweet Treats','2,901 likes • 189 comments','https://images.unsplash.com/photo-1488477181946-6428a0291777?w=800&q=80')" src="https://images.unsplash.com/photo-1488477181946-6428a0291777?w=600&q=80">
-  </div>
-  <p id="tabMsg" style="text-align:center;color:#666;font-size:14px;margin-top:14px"></p>
-</div>
-
-<!-- EDIT PROFILE -->
-<div class="popup" id="editPopup"><div class="popup-card"><h3>Edit Profile</h3><label style="font-size:13px">Full Name</label><input id="editName" value="Alex Carter"><label style="font-size:13px">Username</label><input id="editHandle" value="@alexvibes"><label style="font-size:13px">Bio</label><textarea id="editBio">Explorer • Photographer • Coffee & Mountains ☕🌄</textarea><button onclick="saveProfile()">Save Changes</button><button class="gray" onclick="closePopup('editPopup')">Cancel</button></div></div>
-
-<!-- SHARE -->
-<div class="popup" id="sharePopup"><div class="popup-card"><h3>Share Profile</h3><button onclick="copyProfile()">📋 Copy Profile Link</button><button onclick="showToast('Profile shared to Chat');closePopup('sharePopup')">💬 Share to Chat</button><button onclick="showToast('Profile shared to Story');closePopup('sharePopup')">📸 Share to Story</button><button class="gray" onclick="closePopup('sharePopup')">Cancel</button></div></div>
-
-<!-- MENU -->
-<div class="popup" id="menuPopup"><div class="popup-card"><h3>Profile Options</h3><button onclick="showToast('Settings opened');closePopup('menuPopup');window.location.href='settings.html'">⚙️ Settings</button><button onclick="showToast('Saved posts');setTab('saved',document.getElementById('tabSaved'));closePopup('menuPopup')">🔖 Saved</button><button onclick="showToast('Logged out');closePopup('menuPopup');window.location.href='login.html'">🚪 Log Out</button><button class="gray" onclick="closePopup('menuPopup')">Cancel</button></div></div>
-
-<!-- FOLLOWERS / FOLLOWING -->
-<div class="popup" id="listPopup"><div class="popup-card"><h3 id="listTitle">Followers</h3><div id="listContent"></div><button class="gray" onclick="closePopup('listPopup')">Close</button></div></div>
-
-<!-- POST VIEWER -->
-<div class="popup" id="postPopup"><div class="popup-card" style="text-align:center"><img id="postImg" style="width:100%;border-radius:12px"><h3 id="postTitle">Post</h3><p id="postSub" style="color:#666;font-size:14px"></p><button onclick="likePost()">❤️ Like Post</button><button class="gray" onclick="closePopup('postPopup')">Close</button></div></div>
-
-<div id="toast"></div>
-
-<div class="nav">
-  <span onclick="window.location.href='home.html'">🏠</span>
-  <span onclick="window.location.href='explore.html'">🔍</span>
-  <span class="add" onclick="window.location.href='home.html'">+</span>
-  <span onclick="window.location.href='home.html'">❤️</span>
-  <span class="active">👤</span>
-</div>
-
+<div class="top">Profile</div>
+<div class="card"><img id="pic" src="https://via.placeholder.com/90"><h2 id="name" style="margin-top:10px">-</h2><p id="uname" style="color:#666">@-</p><button onclick="logout()" style="margin-top:12px;background:#eee;border:none;padding:8px 18px;border-radius:20px">Logout</button></div>
+<div class="stats"><div><b id="postCount">0</b><span>Posts</span></div><div><b>0</b><span>Followers</span></div><div><b>0</b><span>Following</span></div></div>
+<div id="myPosts"></div>
+<div class="bottom"><a href="home.html">🏠</a><a href="explore.html">🔍</a><a href="create.html">➕</a><a href="notifications.html">❤️</a><a href="profile.html">👤</a></div>
 <script>
-  function showToast(m){ var t=document.getElementById('toast'); t.innerText=m; t.style.display='block'; setTimeout(function(){t.style.display='none'},2000); }
-  function closePopup(id){ document.getElementById(id).style.display='none'; }
-  function openEdit(){ document.getElementById('editPopup').style.display='flex'; }
-  function saveProfile(){
-    var name = document.getElementById('editName').value;
-    var handle = document.getElementById('editHandle').value;
-    var bio = document.getElementById('editBio').value;
-    if(!name || !handle){ showToast('Name and username are required'); return; }
-    document.getElementById('displayName').innerText = name;
-    document.getElementById('displayHandle').innerText = handle.startsWith('@') ? handle : '@'+handle;
-    document.getElementById('displayBio').innerText = bio;
-    localStorage.setItem('vibeloop_user', JSON.stringify({name:name, username:handle}));
-    closePopup('editPopup'); showToast('Profile updated!');
-  }
-  function openShare(){ document.getElementById('sharePopup').style.display='flex'; }
-  function copyProfile(){ navigator.clipboard.writeText('https://igbomancapture01.github.io/connect-world-backend/profile.html'); showToast('Profile link copied!'); closePopup('sharePopup'); }
-  function openMenu(){ document.getElementById('menuPopup').style.display='flex'; }
-  function openList(type){
-    document.getElementById('listTitle').innerText = type;
-    var people = [
-      {n:'sophia_travels', img:'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&q=80'},
-      {n:'alexa_vibes', img:'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&q=80'},
-      {n:'jordan', img:'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&q=80'},
-      {n:'mia', img:'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&q=80'}
-    ];
-    var html = '';
-    people.forEach(function(p){
-      html += '<div class="list-item"><img src="'+p.img+'"><b>@'+p.n+'</b><button onclick="this.innerText=this.innerText===\'Follow\'?\'Following\':\'Follow\'">Follow</button></div>';
-    });
-    document.getElementById('listContent').innerHTML = html;
-    document.getElementById('listPopup').style.display='flex';
-  }
-  function setTab(tab,el){
-    document.querySelectorAll('.tabs span').forEach(function(s){ s.classList.remove('active'); });
-    el.classList.add('active');
-    var grid = document.getElementById('grid');
-    var msg = document.getElementById('tabMsg');
-    if(tab==='grid'){ grid.style.display='grid'; msg.innerText=''; }
-    if(tab==='reels'){ grid.style.display='grid'; msg.innerText='Showing your Reels (6 videos) - Tap any to play'; showToast('Reels tab'); }
-    if(tab==='saved'){ grid.style.display='grid'; msg.innerText='Showing your Saved posts - Only you can see these'; showToast('Saved tab - Private'); }
-  }
-  function openPost(title,sub,img){ document.getElementById('postTitle').innerText=title; document.getElementById('postSub').innerText=sub; document.getElementById('postImg').src=img; document.getElementById('postPopup').style.display='flex'; }
-  function likePost(){ showToast('Liked this post ❤️'); closePopup('postPopup'); }
-  // Load real user from signup if exists
-  var user = JSON.parse(localStorage.getItem('vibeloop_user') || 'null');
-  if(user && user.name){
-    document.getElementById('displayName').innerText = user.name;
-    document.getElementById('displayHandle').innerText = '@' + (user.username || 'alexvibes').replace('@','');
-    document.getElementById('editName').value = user.name;
-    document.getElementById('editHandle').value = '@' + (user.username || 'alexvibes').replace('@','');
-  }
-</script>
-</body>
-      </html>
+const me = JSON.parse(localStorage.getItem('vibeloop_user')||'null');
+if(!me) window.location.href='login.html';
+document.getElementById('name').textContent = me.username;
+document.getElementById('uname').textContent = '@'+me.username;
+if(me.pic) document.getElementById('pic').src = me.pic;
+let posts = JSON.parse(localStorage.getItem('vibeloop_posts')||'[]');
+let mine = posts.filter(p=> p.email===me.email);
+document.getElementById('postCount').textContent = mine.length;
+const el = document.getElementById('myPosts');
+if(mine.length===0){ el.innerHTML = `<div class="empty">You have no posts yet.<br><a href="create.html" style="color:#4F21D8;font-weight:700">Create your first real post</a></div>`; }
+else { el.innerHTML = `<div class="grid">${mine.map(p=> p.image ? `<img src="${p.image}">` : '').join('')}</div>`; }
+function logout(){ localStorage.removeItem('vibeloop_user'); window.location.href='login.html'; }
+</script></body></html>
