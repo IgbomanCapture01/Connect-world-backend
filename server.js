@@ -1,90 +1,71 @@
 const express = require('express');
-const path = require('path');
+const cors = require('cors');
+const multer = require('multer');
+const { v2: cloudinary } = require('cloudinary');
+const { CloudinaryStorage } = require('multer-storage-cloudinary');
+
 const app = express();
+app.use(cors());
 app.use(express.json());
-app.use(express.static(__dirname));
+
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME || 'kcccievr',
+  api_key: process.env.CLOUDINARY_API_KEY || '769781543738621',
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
+
+const storage = new CloudinaryStorage({
+  cloudinary: cloudinary,
+  params: {
+    folder: 'vibeloop',
+    resource_type: 'auto',
+    allowed_formats: ['jpg','png','jpeg','mp4','mov','mp3','wav','m4a','webm'],
+  },
+});
+const upload = multer({ storage });
 
 let users = [];
-let posts = [
-  { id: 1, user: 'alex', caption: 'Hello Connect World!' }
-];
-let messages = [];
-let gameScores = [];
+let posts = [];
+let stories = [];
 
-// HOME - SHOW THE APP
-app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'index.html'));
-});
+app.get('/', (req,res)=> res.json({message:'VibeLoop backend running with Cloudinary'}));
 
-// SIGN UP
-app.post('/api/signup', (req, res) => {
-  const { name, email, password } = req.body;
-  if (!name || !email || !password) {
-    return res.json({ success: false, message: 'Please fill all fields' });
-  }
-  const existing = users.find(u => u.email === email);
-  if (existing) {
-    return res.json({ success: false, message: 'Email already exists' });
-  }
-  const newUser = { id: users.length + 1, name, email, password };
-  users.push(newUser);
-  res.json({ success: true, message: 'Account created!', user: { id: newUser.id, name, email } });
+app.get('/health', (req,res)=> res.json({ok:true, hasSecret: !!process.env.CLOUDINARY_API_SECRET}));
+
+// THIS IS THE MISSING ROUTE - /upload
+app.post('/upload', upload.single('file'), (req,res)=>{
+  if(!req.file) return res.status(400).json({error:'No file'});
+  res.json({success:true, url: req.file.path, public_id: req.file.filename});
 });
 
-// LOGIN
-app.post('/api/login', (req, res) => {
-  const { email, password } = req.body;
-  const user = users.find(u => u.email === email && u.password === password);
-  if (!user) {
-    return res.json({ success: false, message: 'Wrong email or password' });
-  }
-  res.json({ success: true, message: 'Login successful!', user: { id: user.id, name: user.name, email: user.email } });
+app.get('/posts', (req,res)=> res.json(posts));
+app.post('/posts', (req,res)=>{
+  const p = {...req.body, id: Date.now(), likes:0, likedBy:[], comments:[], shares:0, time: Date.now()};
+  posts.unshift(p); posts = posts.slice(0,100);
+  res.json({success:true, post:p});
 });
 
-// POSTS
-app.get('/api/posts', (req, res) => {
-  res.json(posts);
-});
-app.post('/api/posts', (req, res) => {
-  const { user, caption } = req.body;
-  if (!user || !caption) {
-    return res.json({ success: false, message: 'User and caption needed' });
-  }
-  const newPost = { id: posts.length + 1, user, caption, likes: 0, time: new Date().toString() };
-  posts.push(newPost);
-  res.json({ success: true, message: 'Post created!', post: newPost });
+app.get('/stories', (req,res)=> res.json(stories));
+app.post('/stories', (req,res)=>{
+  const s = {...req.body, id: Date.now(), time: Date.now()};
+  stories.unshift(s); stories = stories.slice(0,50);
+  res.json({success:true, story:s});
 });
 
-// CHAT
-app.get('/api/messages', (req, res) => {
-  res.json(messages);
-});
-app.post('/api/messages', (req, res) => {
-  const { from, to, text } = req.body;
-  if (!from || !to || !text) {
-    return res.json({ success: false, message: 'From, To and Text needed' });
-  }
-  const newMessage = { id: messages.length + 1, from, to, text, time: new Date().toString() };
-  messages.push(newMessage);
-  res.json({ success: true, message: 'Message sent!', chat: newMessage });
+app.post('/signup', (req,res)=>{
+  const {username,email,password} = req.body;
+  if(users.find(u=>u.email===email)) return res.status(400).json({error:'User exists'});
+  const user = {username,email,password, id:Date.now()};
+  users.push(user);
+  res.json({success:true, user:{username,email,id:user.id}});
 });
 
-// GAMES
-app.post('/api/games/score', (req, res) => {
-  const { user, game, score } = req.body;
-  if (!user || !game || score === undefined) {
-    return res.json({ success: false, message: 'User, game and score needed' });
-  }
-  const newScore = { id: gameScores.length + 1, user, game, score, time: new Date().toString() };
-  gameScores.push(newScore);
-  res.json({ success: true, message: 'Score saved!', score: newScore });
-});
-app.get('/api/games/leaderboard', (req, res) => {
-  const sorted = [...gameScores].sort((a, b) => b.score - a.score);
-  res.json(sorted.slice(0, 10));
+app.post('/login', (req,res)=>{
+  const {email,password} = req.body;
+  const user = users.find(u=>u.email===email && u.password===password);
+  if(!user) return res.status(400).json({error:'Wrong email or password'});
+  res.json({success:true, user:{username:user.username,email:user.email,id:user.id}});
 });
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log('Running on ' + PORT);
-});
+app.listen(PORT, ()=> console.log('Server running on '+PORT));
