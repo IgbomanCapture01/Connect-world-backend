@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VibeLoop - Welcome</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    min-height:100vh;
+    font-family:Arial, sans-serif;
+    background: linear-gradient(180deg, #A855F7 0%, #7C3AED 40%, #6366F1 70%, #2563EB 100%);
+    color:white;
+    display:flex;flex-direction:column;align-items:center;
+    padding:20px 20px 30px 20px;
+    text-align:center;
+  }
+  .illustration{
+    width:100%;max-width:360px;
+    background:rgba(255,255,255,0.18);
+    border-radius:24px;
+    padding:18px;
+    margin-top:10px;
+  }
+  .illustration img{
+    width:100%;border-radius:18px;display:block;
+  }
+  .icons{
+    display:flex;justify-content:center;gap:12px;margin:14px 0 4px 0;
+  }
+  .icons span{
+    background:rgba(255,255,255,0.22);
+    padding:8px 12px;border-radius:20px;font-size:13px;font-weight:700;
+  }
+  h1{
+    font-size:42px;font-weight:900;line-height:1.05;
+    margin-top:18px;
+  }
+  p{
+    margin-top:14px;font-size:15px;line-height:1.5;
+    opacity:0.95;max-width:330px;
+  }
+  .get-started{
+    width:100%;max-width:360px;
+    margin-top:28px;padding:15px;
+    background:white;color:#5B21B6;
+    border:none;border-radius:14px;
+    font-size:19px;font-weight:900;
+  }
+  .skip{
+    width:100%;max-width:360px;
+    margin-top:12px;padding:14px;
+    background:rgba(255,255,255,0.18);color:white;
+    border:none;border-radius:14px;
+    font-size:17px;font-weight:700;
+  }
+  .dots{margin-top:20px;font-size:20px;letter-spacing:6px;opacity:0.9}
+</style>
+</head>
+<body>
+
+  <div class="illustration">
+    <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=800&q=80" alt="Friends">
+    <div class="icons"><span>💬 Chat</span><span>❤️ Vibe</span><span>⭐ Share</span></div>
+  </div>
+
+  <h1>Meet People<br>Who Get You</h1>
+  <p>Join a community where you can connect, share, and vibe with like-minded friends.</p>
+
+  <button class="get-started" onclick="window.location.href='login.html'">Get Started</button>
+  <button class="skip" onclick="window.location.href='login.html'">Skip</button>
+
+  <div class="dots">● ○ ○</div>
+
+</body>
+</html>
