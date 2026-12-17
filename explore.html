@@ -1,23 +1,35 @@
 <!DOCTYPE html>
-<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Explore</title>
-<style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#f8f8f8;padding-bottom:80px}.top{padding:12px;background:white;position:sticky;top:0}.top input{width:100%;padding:11px 14px;border:1px solid #ddd;border-radius:20px;outline:none}.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;padding:2px}.grid img{width:100%;aspect-ratio:1;object-fit:cover}.empty{text-align:center;padding:60px 20px;background:white;margin:12px;border-radius:14px}.empty p{color:#666;line-height:1.5}.bottom{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:12px 0;border-top:1px solid #eee;font-size:22px}.bottom a{text-decoration:none}</style></head>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Explore - VibeLoop</title>
+<style>
+body{margin:0;font-family:Arial;background:#000;color:#fff}
+.top{padding:12px;text-align:center;font-weight:900;font-size:22px;border-bottom:1px solid #222;position:sticky;top:0;background:#000}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;padding:2px}
+.grid img,.grid video{width:100%;aspect-ratio:1/1;object-fit:cover;background:#111}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#000;border-top:1px solid #222;display:flex;justify-content:space-around;padding:12px 0}
+.nav a{color:#fff;text-decoration:none;font-size:22px}
+.empty{padding:40px;text-align:center;color:#888}
+</style></head>
 <body>
-<div class="top"><input id="search" placeholder="Search real users / posts..." oninput="doSearch()"></div>
-<div id="content"></div>
-<div class="bottom"><a href="home.html">🏠</a><a href="explore.html">🔍</a><a href="create.html">➕</a><a href="notifications.html">❤️</a><a href="profile.html">👤</a></div>
+<div class="top">Explore 🔍</div>
+<div id="grid" class="grid"></div>
+<div id="empty" class="empty">No posts yet — be first to post!</div>
+<div style="height:60px"></div>
+<div class="nav"><a href="home.html">🏠</a><a href="explore.html">🔍</a><a href="create.html">➕</a><a href="profile.html">👤</a></div>
 <script>
-const me = JSON.parse(localStorage.getItem('vibeloop_user')||'null');
-if(!me) window.location.href='login.html';
-let posts = JSON.parse(localStorage.getItem('vibeloop_posts')||'[]');
-function render(list){
-  const c = document.getElementById('content');
-  if(list.length===0){ c.innerHTML = `<div class="empty"><div style="font-size:50px">🔍</div><h3 style="margin:10px 0">No posts to explore yet</h3><p>Be the first to post a real photo.<br>Real posts from real users will appear here.</p><button onclick="window.location.href='create.html'" style="margin-top:14px;background:#4F21D8;color:white;border:none;padding:12px 24px;border-radius:20px;font-weight:700">Create Post +</button></div>`; return; }
-  c.innerHTML = `<div class="grid">${list.map(p=> p.image ? `<img src="${p.image}" onclick="window.location.href='home.html'">` : '').join('')}</div>`;
+const API='https://connect-world-backend-production-f81c3ab2.up.railway.app';
+async function load(){
+  try{
+    const res=await fetch(API+'/posts'); const posts=await res.json();
+    const grid=document.getElementById('grid');
+    if(!posts.length) return;
+    document.getElementById('empty').style.display='none';
+    grid.innerHTML=posts.map(p=>{
+      if(p.media && p.media.includes('.mp4')) return `<video src="${p.media}" muted></video>`;
+      if(p.media) return `<img src="${p.media}">`;
+      return '';
+    }).join('');
+  }catch(e){ document.getElementById('empty').innerText='Backend not reachable - check Railway'; }
 }
-function doSearch(){
-  let q = document.getElementById('search').value.toLowerCase();
-  if(!q) return render(posts);
-  render(posts.filter(p=> (p.username||'').toLowerCase().includes(q) || (p.caption||'').toLowerCase().includes(q)));
-}
-render(posts);
+load();
 </script></body></html>
