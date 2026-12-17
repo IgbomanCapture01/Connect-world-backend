@@ -1,69 +1,57 @@
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reels</title>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reels - VibeLoop</title>
 <style>
-body{margin:0;background:#000;color:#fff;font-family:Arial}
-.top{padding:12px;text-align:center;font-weight:900}
-.box{background:#111;margin:10px;border-radius:14px;padding:12px}
-input,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #333;background:#222;color:#fff;box-sizing:border-box}
-button.post{width:100%;padding:14px;background:#0095f6;border:none;border-radius:10px;color:#fff;font-weight:700;font-size:16px;cursor:pointer}
-button.post:disabled{opacity:.5}
-#preview{width:100%;max-height:300px;object-fit:cover;border-radius:12px;display:none;margin-top:8px}
-.reel{position:relative;height:calc(100vh - 140px);display:flex;align-items:center;justify-content:center;background:#111;margin:10px;border-radius:16px;overflow:hidden}
-video,img.reel-media{width:100%;height:100%;object-fit:cover}
-.info{position:absolute;bottom:14px;left:12px;right:60px;text-shadow:0 1px 4px #000}
-.side{position:absolute;right:12px;bottom:60px;display:flex;flex-direction:column;gap:16px;text-align:center}
-.side button{background:none;border:none;color:#fff;font-size:26px;cursor:pointer;text-shadow:0 1px 4px #000}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#000;border-top:1px solid #222;display:flex;justify-content:space-around;padding:12px 0}
-.nav a{font-size:24px;text-decoration:none;color:#fff}
+body{margin:0;font-family:Arial;background:#000;color:#fff;overflow:hidden}
+.reel{height:100vh;position:relative;display:none}
+.reel.active{display:block}
+.reel video,.reel img{width:100%;height:100%;object-fit:cover}
+.overlay{position:absolute;bottom:80px;left:12px;right:90px}
+.overlay b{font-size:16px}
+.overlay p{font-size:14px}
+.rightBar{position:absolute;right:12px;bottom:110px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.rightBar .prof{position:relative;width:52px;height:52px;border-radius:50%;background:linear-gradient(45deg,#feda75,#d62976);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;background-size:cover;background-position:center;border:2px solid #fff}
+.rightBar .plusBtn{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);background:#fe2c55;color:#fff;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;border:2px solid #fff;cursor:pointer}
+.rightBar .iconBtn{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;background:none;border:none;color:#fff}
+.rightBar .iconBtn .ico{font-size:32px}
+.rightBar .iconBtn small{font-size:12px;font-weight:700}
+.topBar{position:absolute;top:0;left:0;right:0;display:flex;justify-content:center;gap:20px;padding:14px;z-index:5;font-weight:700}
+.topBar a{color:#aaa;text-decoration:none}
+.topBar a.active{color:#fff;border-bottom:2px solid #fff;padding-bottom:4px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#000;display:flex;justify-content:space-around;align-items:center;padding:8px 2px 12px;z-index:20}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:#fff;font-size:20px;flex:1}
+.nav-item small{font-size:10px;font-weight:600}
+.nav-center{width:48px;height:34px;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:#000;text-decoration:none;box-shadow:-3px 0 0 #25f4ee,3px 0 0 #fe2c55;flex-shrink:0;margin:0 4px}
+.cbox{position:absolute;bottom:70px;left:12px;right:12px;display:none;gap:8px;z-index:30}
+.cbox input{flex:1;padding:10px;border-radius:20px;border:none;outline:none}
+.cbox button{padding:10px 16px;border:none;border-radius:20px;background:#fe2c55;color:#fff;font-weight:700}
 </style></head>
 <body>
-<div class="top">Reels 🎬</div>
-<div class="box">
-<input type="file" id="reelFile" accept="video/*,image/*">
-<img id="preview">
-<textarea id="cap" placeholder="Reel caption..."></textarea>
-<button class="post" id="postBtn" onclick="postReel()">Post Reel</button>
-</div>
-<div id="list" style="padding-bottom:80px"></div>
-<div class="nav"><a href="home.html">🏠</a><a href="explore.html">🔍</a><a href="create.html">➕</a><a href="reels.html">🎬</a><a href="profile.html">👤</a></div>
+<div class="topBar"><a href="home.html">Home</a><a href="reels.html" class="active">Reels</a></div>
+<div id="reelsWrap"></div>
+<div class="nav"><a href="home.html" class="nav-item"><span>⌂</span><small>Home</small></a><a href="explore.html" class="nav-item"><span>🔍</span><small>Explore</small></a><a href="friends.html" class="nav-item"><span>👥</span><small>Friends</small></a><a href="create.html" class="nav-center"><span>+</span></a><a href="messages.html" class="nav-item"><span>💬</span><small>Inbox</small></a><a href="profile.html" class="nav-item"><span>👤</span><small>Profile</small></a></div>
 <script>
 const API='https://connect-world-backend-production-f81c3ab2.up.railway.app';
-const user=JSON.parse(localStorage.getItem('vibeloop_user')||'null');
-if(!user) location.href='login.html';
-function getId(x){ return x._id || x.id; }
-function getMedia(x){ return x.image || x.media || x.video || x.url || ''; }
-document.getElementById('reelFile').addEventListener('change', e=>{
-  const f=e.target.files[0]; if(!f) return;
-  if(f.type.startsWith('image/')){ const p=document.getElementById('preview'); p.src=URL.createObjectURL(f); p.style.display='block'; }
-});
+let user=JSON.parse(localStorage.getItem('vibeloop_user')||'null'); if(!user) location.href='login.html';
+let reels=[], idx=0;
 async function load(){
-  try{
-    const r=await fetch(API+'/reels'); const reels=await r.json();
-    document.getElementById('list').innerHTML=reels.length?reels.map(x=>{
-      const m=getMedia(x);
-      const rid=getId(x);
-      return `<div class="reel">${m.includes('.mp4')||m.includes('.mov')||m.includes('.webm')?`<video class="reel-media" src="${m}" controls autoplay muted loop playsinline></video>`:`<img class="reel-media" src="${m}">`}<div class="info"><b>@${x.username}</b><br>${x.caption||''}</div><div class="side"><button onclick="likeReel('${rid}')">❤️<br><span style="font-size:12px">${x.likes||0}</span></button><button onclick="commentReel('${rid}')">💬<br><span style="font-size:12px">${(x.comments||[]).length}</span></button><button onclick="shareReel('${rid}')">↗️</button></div></div>`
-    }).join(''):'<p style="text-align:center;color:#888;padding:30px">No reels yet — be first!</p>';
-  }catch(e){ document.getElementById('list').innerHTML='<p style="text-align:center;color:#888">Not reachable - check backend</p>'; }
+  const r=await fetch(API+'/posts'); let posts=await r.json();
+  reels=posts.filter(p=>(p.media||p.image||'').includes('.mp4')||(p.media||'').includes('video'));
+  if(!reels.length) reels=posts.slice(0,10);
+  if(!reels.length){ document.getElementById('reelsWrap').innerHTML='<p style="text-align:center;padding:100px">No reels yet<br><button onclick="location.href=\'create.html\'" style="padding:12px 20px;border:none;border-radius:20px;background:#fe2c55;color:#fff;font-weight:700">Create Reel</button></p>'; return; }
+  document.getElementById('reelsWrap').innerHTML=reels.map((p,i)=>{
+    const m=p.media||p.image||''; const pid=p._id||p.id; const liked=(p.likedBy||[]).includes(user.username);
+    return `<div class="reel ${i===0?'active':''}"><video src="${m}" loop playsinline ${m.includes('.mp4')?'':'style="display:none"'} onclick="this.paused?this.play():this.pause()"></video>${!m.includes('.mp4')&&!m.includes('video')?`<img src="${m}">`:''}<div class="overlay"><b>@${p.username}</b><p>${p.caption||''}</p></div><div class="rightBar"><div class="prof">${p.username[0].toUpperCase()}<div class="plusBtn" onclick="event.stopPropagation();followUser('${p.username}',this)">+</div></div><button class="iconBtn" onclick="likeReel('${pid}',this)"><span class="ico">${liked?'❤️':'🤍'}</span><small>${p.likes||0}</small></button><button class="iconBtn" onclick="openComments('${pid}')"><span class="ico">💬</span><small>${(p.comments||[]).length}</small></button><button class="iconBtn" onclick="saveReel('${pid}',this)"><span class="ico">🔖</span><small>${p.saves||3}</small></button><button class="iconBtn" onclick="shareReel('${pid}')"><span class="ico">↗️</span><small>Share</small></button></div><div class="cbox" id="cbox-${pid}"><input id="cinput-${pid}" placeholder="Add comment..."><button onclick="sendComment('${pid}')">Post</button></div></div>`;
+  }).join('');
+  const v=document.querySelector('.reel.active video'); if(v) v.play().catch(()=>{});
+  let startY=0; document.addEventListener('touchstart', e=>startY=e.touches[0].clientY); document.addEventListener('touchend', e=>{ const dy=e.changedTouches[0].clientY-startY; if(Math.abs(dy)>50){ if(dy<0) nextReel(); else prevReel(); } });
 }
-async function postReel(){
-  const f=document.getElementById('reelFile').files[0];
-  if(!f) return alert('Pick video/photo first');
-  if(f.size > 50*1024*1024) return alert('File too big! Pick smaller video.');
-  const btn=document.getElementById('postBtn'); btn.disabled=true; btn.innerText='Posting... Please wait';
-  try{
-    const fd=new FormData(); fd.append('file',f);
-    const ur=await fetch(API+'/upload',{method:'POST',body:fd});
-    const ud=await ur.json();
-    if(!ud.url) throw new Error('upload failed');
-    await fetch(API+'/reels',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.username,media:ud.url,image:ud.url,caption:document.getElementById('cap').value})});
-    document.getElementById('reelFile').value=''; document.getElementById('cap').value=''; document.getElementById('preview').style.display='none';
-    btn.disabled=false; btn.innerText='Post Reel';
-    load();
-  }catch(e){ alert('Reel failed - try again'); btn.disabled=false; btn.innerText='Post Reel'; }
-}
-async function likeReel(id){ try{ const r=await fetch(API+'/reels/'+id+'/like',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.username})}); if(!r.ok) throw new Error('like failed'); load(); }catch(e){ alert('Like failed - backend not connected'); } }
-async function commentReel(id){ const t=prompt('Write comment:'); if(!t) return; try{ const r=await fetch(API+'/reels/'+id+'/comment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.username,text:t})}); if(!r.ok) throw new Error('comment failed'); load(); }catch(e){ alert('Comment failed - backend not connected'); } }
-async function shareReel(id){ try{ await navigator.clipboard.writeText(location.href); alert('Reel link copied!'); }catch(e){ alert('Shared!'); } }
+function showReel(i){ if(i<0||i>=reels.length) return; document.querySelectorAll('.reel').forEach((el,idx)=>{ el.classList.toggle('active',idx===i); const v=el.querySelector('video'); if(v){ if(idx===i) v.play().catch(()=>{}); else v.pause(); } }); idx=i; }
+function nextReel(){ showReel(idx+1); } function prevReel(){ showReel(idx-1); }
+async function likeReel(id,btn){ const r=await fetch(API+'/posts/'+id+'/like',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.username})}); const d=await r.json(); const liked=(d.likedBy||[]).includes(user.username); btn.querySelector('.ico').innerText=liked?'❤️':'🤍'; btn.querySelector('small').innerText=d.likes||0; }
+function openComments(id){ const b=document.getElementById('cbox-'+id); b.style.display=b.style.display==='flex'?'none':'flex'; }
+async function sendComment(id){ const inp=document.getElementById('cinput-'+id); const text=inp.value.trim(); if(!text) return; await fetch(API+'/posts/'+id+'/comment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.username,text})}); inp.value=''; document.getElementById('cbox-'+id).style.display='none'; alert('Comment posted ✅'); }
+async function followUser(name,btn){ const r=await fetch(API+'/follow',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({follower:user.username,following:name})}); const d=await r.json(); btn.innerText=d.isFollowing?'✓':'+'; btn.style.background=d.isFollowing?'#222':'#fe2c55'; }
+async function saveReel(id,btn){ const r=await fetch(API+'/posts'); const posts=await r.json(); const p=posts.find(x=>(x._id||x.id)===id); if(!p) return; const key='vibeloop_saved_'+user.username; const saved=JSON.parse(localStorage.getItem(key)||'[]'); if(saved.find(s=>(s._id||s.id)===id)){ alert('Already saved'); return; } saved.push({_id:id,username:p.username,caption:p.caption,media:p.image||p.media||'',likes:p.likes||0}); localStorage.setItem(key,JSON.stringify(saved)); alert('Saved ✅'); }
+async function shareReel(id){ await fetch(API+'/posts/'+id+'/share',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.username})}); alert('Reel shared ✅'); }
 load();
 </script></body></html>
