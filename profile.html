@@ -2,12 +2,12 @@
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Profile - VibeLoop</title>
 <style>
 body{margin:0;font-family:Arial;background:#fafafa}
-.top{padding:14px;text-align:center;font-weight:900;background:#fff;border-bottom:1px solid #ddd;position:relative;z-index:5}
-.cover{height:170px;background:#ddd;background-size:cover;background-position:center;position:relative}
-.cover button{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.65);color:#fff;border:none;padding:8px 12px;border-radius:20px;cursor:pointer}
-.avatar-wrap{margin-top:-55px;text-align:center;position:relative;z-index:10}
-.avatar{width:110px;height:110px;border-radius:50%;background:linear-gradient(45deg,#feda75,#d62976);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;border:4px solid #fff;background-size:cover;background-position:center;cursor:pointer;box-shadow:0 2px 12px rgba(0,0,0,.3)}
-.head{background:#fff;padding:10px 20px 20px;text-align:center}
+.top{padding:14px;text-align:center;font-weight:900;background:#fff;border-bottom:1px solid #ddd;position:relative;z-index:10}
+.coverWrap{position:relative;height:180px;background:#ddd;background-size:cover;background-position:center}
+.coverWrap button{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff;border:none;padding:8px 12px;border-radius:20px;cursor:pointer;z-index:2}
+.avatarWrap{position:absolute;left:50%;bottom:-55px;transform:translateX(-50%);z-index:10}
+.avatar{width:110px;height:110px;border-radius:50%;background:linear-gradient(45deg,#feda75,#d62976);color:#fff;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;border:4px solid #fff;background-size:cover;background-position:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.head{background:#fff;padding:65px 20px 20px;text-align:center}
 .stats{display:flex;justify-content:center;gap:30px;margin:12px 0}
 .bio{color:#555;font-size:14px}
 .card{background:#fff;margin:10px;border-radius:12px;overflow:hidden;border:1px solid #ddd}
@@ -18,32 +18,44 @@ button.red{background:#ff3040}
 button.grey{background:#eee;color:#111}
 .nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #dbdbdb;display:flex;justify-content:space-around;padding:12px 0;z-index:50}
 .nav a{font-size:24px;text-decoration:none}
-.sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;max-height:85vh;display:none;flex-direction:column;z-index:100;overflow:auto;padding:16px}
+.sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;max-height:85vh;display:none;flex-direction:column;z-index:60;overflow:auto;padding:16px}
 .sheet.open{display:flex}
 .sheet input,.sheet select,.sheet textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #ddd;box-sizing:border-box}
 .sheet label{font-size:12px;font-weight:700;color:#666}
 </style></head>
 <body>
 <div class="top">Profile 👤</div>
-<div class="cover" id="cover"><button onclick="document.getElementById('coverFile').click()">Change Cover</button></div>
-<div class="avatar-wrap"><div class="avatar" id="av" onclick="document.getElementById('picFile').click()">U</div></div>
+<div class="coverWrap" id="cover">
+  <button onclick="document.getElementById('coverFile').click()">Change Cover</button>
+  <div class="avatarWrap"><div class="avatar" id="av" onclick="document.getElementById('picFile').click()">U</div></div>
+</div>
 <div class="head">
-<p style="font-size:12px;color:#888;margin:4px 0">Tap photo to change</p>
-<h2 id="name" style="margin:4px">@user</h2>
-<p id="fullName"></p>
-<p class="bio" id="bio"></p>
-<p id="meta" style="font-size:13px;color:#666"></p>
-<div class="stats"><div><b id="postsCount">0</b><br>Posts</div><div><b id="followers">0</b><br>Followers</div><div><b id="following">0</b><br>Following</div></div>
-<button onclick="openEdit()">Edit Profile</button> <button class="grey" onclick="logout()">Logout</button>
+  <p style="font-size:12px;color:#888;margin:0">Tap photo to change</p>
+  <h2 id="name" style="margin:6px 0 2px">@user</h2>
+  <p id="fullName" style="margin:2px"></p>
+  <p class="bio" id="bio"></p>
+  <p id="meta" style="font-size:13px;color:#666"></p>
+  <div class="stats"><div><b id="postsCount">0</b><br>Posts</div><div><b id="followers">0</b><br>Followers</div><div><b id="following">0</b><br>Following</div></div>
+  <button onclick="openEdit()">Edit Profile</button> <button class="grey" onclick="logout()">Logout</button>
 </div>
 <div id="myPosts" style="padding-bottom:80px"></div>
 <input type="file" id="picFile" accept="image/*" hidden>
 <input type="file" id="coverFile" accept="image/*" hidden>
-<div class="sheet" id="editSheet"><h3>Edit Profile <span style="float:right;cursor:pointer" onclick="closeEdit()">✕</span></h3><label>Full Name</label><input id="eFullName"><label>Bio</label><textarea id="eBio"></textarea><label>Location</label><input id="eLocation"><label>Phone</label><input id="ePhone"><label>Gender</label><select id="eGender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option><option>Prefer not to say</option></select><label>Birth Date</label><input id="eBirthDate" type="date"><label>Website</label><input id="eWebsite" placeholder="https://..."><button id="saveBtn" onclick="saveProfile()">Save Changes</button></div>
+<div class="sheet" id="editSheet"><h3>Edit Profile <span style="float:right;cursor:pointer" onclick="closeEdit()">✕</span></h3>
+<label>Full Name</label><input id="eFullName">
+<label>Bio</label><textarea id="eBio"></textarea>
+<label>Location</label><input id="eLocation">
+<label>Phone</label><input id="ePhone">
+<label>Gender</label><select id="eGender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option><option>Prefer not to say</option></select>
+<label>Birth Date</label><input id="eBirthDate" type="date">
+<label>Website</label><input id="eWebsite" placeholder="https://...">
+<button id="saveBtn" onclick="saveProfile()">Save Changes</button></div>
 <div class="nav"><a href="home.html">🏠</a><a href="explore.html">🔍</a><a href="create.html">➕</a><a href="reels.html">🎬</a><a href="profile.html">👤</a></div>
 <script>
 const API='https://connect-world-backend-production-f81c3ab2.up.railway.app';
-const user=JSON.parse(localStorage.getItem('vibeloop_user')||'null'); if(!user) location.href='login.html';
+let user=null;
+try{ user=JSON.parse(localStorage.getItem('vibeloop_user')||'null'); }catch(e){ user=null; }
+if(!user || !user.username || user.username==='user'){ localStorage.removeItem('vibeloop_user'); location.href='login.html'; }
 let myData={};
 function getId(p){ return p._id || p.id; }
 function getMedia(p){ return p.image || p.media || ''; }
@@ -58,7 +70,8 @@ async function load(){
   if(myData.coverPic) document.getElementById('cover').style.backgroundImage=`url(${myData.coverPic})`;
   const [pr,fr]=await Promise.all([fetch(API+'/posts'),fetch(API+'/follow/'+user.username)]);
   const posts=await pr.json(); const f=await fr.json();
-  document.getElementById('followers').innerText=f.followers||0; document.getElementById('following').innerText=f.following||0;
+  document.getElementById('followers').innerText=f.followers||0;
+  document.getElementById('following').innerText=f.following||0;
   const mine=posts.filter(p=>p.username===user.username);
   document.getElementById('postsCount').innerText=mine.length;
   document.getElementById('myPosts').innerHTML=mine.length?mine.map(p=>{ const m=getMedia(p); const pid=getId(p); return `<div class="card">${m? (m.includes('.mp4')?`<video src="${m}" controls></video>`:`<img src="${m}">`):''}<div class="card-body"><b>${p.caption||''}</b><br><small>${p.likes||0} likes • ${(p.comments||[]).length} comments</small><br><br><button class="red" onclick="delPost('${pid}')">Delete</button></div></div>` }).join(''):'<p style="text-align:center;color:#888">No posts yet</p>';
@@ -76,4 +89,14 @@ async function uploadPic(file, field){
   const fd=new FormData(); fd.append('file',file);
   const ur=await fetch(API+'/upload',{method:'POST',body:fd}); const ud=await ur.json();
   if(!ud.url) return alert('Upload failed - try again');
- 
+  const obj={}; obj[field]=ud.url;
+  await fetch(API+'/user/'+user.username+'/update',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)});
+  load();
+}
+document.getElementById('picFile').addEventListener('change', e=>uploadPic(e.target.files[0],'profilePic'));
+document.getElementById('coverFile').addEventListener('change', e=>uploadPic(e.target.files[0],'coverPic'));
+async function delPost(id){ if(!confirm('Delete this post?')) return; await fetch(API+'/posts/'+id,{method:'DELETE'}); load(); }
+function logout(){ localStorage.removeItem('vibeloop_user'); location.href='login.html'; }
+load();
+</script>
+</body></html>
