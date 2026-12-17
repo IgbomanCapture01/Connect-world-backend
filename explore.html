@@ -1,14 +1,74 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Explore</title>
-<style>body{margin:0;font-family:Arial;background:#fafafa} .top{padding:14px;text-align:center;font-weight:900;background:#fff;border-bottom:1px solid #ddd} .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;padding:2px} .grid img,.grid video{width:100%;aspect-ratio:1;object-fit:cover;background:#000;cursor:pointer} .nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #dbdbdb;display:flex;justify-content:space-around;padding:12px 0}.nav a{font-size:24px;text-decoration:none} .search{margin:10px} .search input{width:100%;padding:12px;border-radius:10px;border:1px solid #ddd;box-sizing:border-box}</style></head>
-<body><div class="top">Explore 🔍</div><div class="search"><input id="q" placeholder="Search username or caption..." oninput="filter()"></div><div class="grid" id="grid"></div><div style="height:70px"></div><div class="nav"><a href="home.html">🏠</a><a href="explore.html">🔍</a><a href="create.html">➕</a><a href="reels.html">🎬</a><a href="profile.html">👤</a></div>
+<style>body{margin:0;font-family:Arial;background:#fafafa;padding-bottom:80px} .top{position:sticky;top:0;background:#fff;padding:12px;border-bottom:1px solid #ddd;z-index:10} .top h2{text-align:center;margin:0 0 10px} input{width:100%;padding:12px;border-radius:20px;border:1px solid #ddd;box-sizing:border-box} .sec{padding:14px 12px 0} .sec h3{margin:0 0 10px;font-size:16px} .scroll{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px} .trend{min-width:160px;width:160px;background:#fff;border:1px solid #ddd;border-radius:12px;overflow:hidden} .trend img,.trend video{width:100%;height:140px;object-fit:cover} .trend-body{padding:8px} .trend-body b{font-size:12px} .trend-body small{color:#888;font-size:11px} .person{min-width:140px;width:140px;background:#fff;border:1px solid #ddd;border-radius:12px;padding:14px 8px;text-align:center} .person .av{width:60px;height:60px;border-radius:50%;background:linear-gradient(45deg,#feda75,#d62976);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;margin:0 auto 8px;background-size:cover;background-position:center} .person b{font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .person small{color:#888;font-size:11px} .followBtn{margin-top:8px;width:100%;padding:8px;border:none;border-radius:20px;background:#0095f6;color:#fff;font-weight:700;cursor:pointer} .followBtn.following{background:#eee;color:#111} .card{background:#fff;margin:10px 12px;border-radius:12px;overflow:hidden;border:1px solid #ddd} .card img,.card video{width:100%;max-height:350px;object-fit:cover} .card-body{padding:10px} .card-body button{padding:7px 12px;border:none;border-radius:20px;background:#0095f6;color:#fff;font-weight:700;cursor:pointer;margin-right:6px} .nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #dbdbdb;display:flex;justify-content:space-around;padding:12px 0}.nav a{font-size:24px;text-decoration:none} .badge{background:#ff3040;color:#fff;font-size:10px;padding:2px 6px;border-radius:10px;margin-left:4px}</style></head>
+<body><div class="top"><h2>Explore 🔍</h2><input id="search" placeholder="Search username or caption..." oninput="render()"></div>
+
+<div class="sec"><h3>🔥 Trending Now</h3><div class="scroll" id="trending"><p style="color:#888;font-size:13px">Loading trending...</p></div></div>
+
+<div class="sec"><h3>👥 People to Follow <span style="font-size:12px;color:#888">- Add friends</span></h3><div class="scroll" id="people"><p style="color:#888;font-size:13px">Loading people...</p></div></div>
+
+<div class="sec"><h3>🆕 Latest Happening</h3><div id="latest"></div></div>
+
+<div class="nav"><a href="home.html">🏠</a><a href="explore.html">🔍</a><a href="create.html">➕</a><a href="reels.html">🎬</a><a href="profile.html">👤</a></div>
 <script>
 const API='https://connect-world-backend-production-f81c3ab2.up.railway.app';
 const user=JSON.parse(localStorage.getItem('vibeloop_user')||'null'); if(!user) location.href='login.html';
-let all=[];
+let allPosts=[], usersMap={};
 function getMedia(p){ return p.image || p.media || ''; }
-async function load(){ const r=await fetch(API+'/posts'); all=await r.json(); render(all); }
-function render(list){ document.getElementById('grid').innerHTML=list.map(p=>{ const m=getMedia(p); return m.includes('.mp4')?`<video src="${m}" onclick="location.href='home.html'"></video>`:`<img src="${m}" onclick="location.href='home.html'">` }).join('') || '<p style="text-align:center;color:#888;grid-column:1/4">No posts yet</p>'; }
-function filter(){ const q=document.getElementById('q').value.toLowerCase(); render(all.filter(p=>(p.username||'').toLowerCase().includes(q) || (p.caption||'').toLowerCase().includes(q))); }
+function getId(p){ return p._id || p.id; }
+async function load(){
+  const pr=await fetch(API+'/posts'); allPosts=await pr.json();
+  // Build users list from posts
+  const usernames=[...new Set(allPosts.map(p=>p.username))];
+  // Fetch profile pic for each user
+  for(let u of usernames){
+    try{ const r=await fetch(API+'/user/'+u); if(r.ok) usersMap[u]=await r.json(); }catch(e){}
+  }
+  render();
+}
+async function toggleFollow(name, btn){
+  const r=await fetch(API+'/follow',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({follower:user.username, following:name})});
+  const d=await r.json();
+  btn.innerText=d.isFollowing?'Following ✓':'Follow';
+  btn.className='followBtn'+(d.isFollowing?' following':'');
+}
+async function checkFollowing(name){
+  const r=await fetch(API+'/is-following/'+user.username+'/'+name); const d=await r.json(); return d.isFollowing;
+}
+async function render(){
+  const q=(document.getElementById('search').value||'').toLowerCase();
+  let posts=allPosts;
+  if(q) posts=posts.filter(p=>(p.username||'').toLowerCase().includes(q)||(p.caption||'').toLowerCase().includes(q));
+
+  // TRENDING: sorted by likes + comments
+  const trending=[...posts].sort((a,b)=>((b.likes||0)+(b.comments||[]).length)-((a.likes||0)+(a.comments||[]).length)).slice(0,10);
+  document.getElementById('trending').innerHTML=trending.length?trending.map(p=>{
+    const m=getMedia(p); const pid=getId(p);
+    return `<div class="trend" onclick="location.href='home.html'">${m? (m.includes('.mp4')?`<video src="${m}"></video>`:`<img src="${m}">`):'<div style="height:140px;background:#eee"></div>'}<div class="trend-body"><b>@${p.username}</b><br><small>${p.caption||''}</small><br><small>❤️ ${p.likes||0} • 💬 ${(p.comments||[]).length}</small></div></div>`
+  }).join(''):'<p style="color:#888">No trending yet — be the first to post!</p>';
+
+  // PEOPLE: all users except me, sorted by posts count
+  const counts={}; allPosts.forEach(p=>counts[p.username]=(counts[p.username]||0)+1);
+  const people=Object.keys(counts).filter(u=>u!==user.username).sort((a,b)=>counts[b]-counts[a]).slice(0,20);
+  let peopleHtml='';
+  for(let u of people){
+    const info=usersMap[u]||{}; const isF=await checkFollowing(u);
+    const pic=info.profilePic?`style="background-image:url(${info.profilePic})"`:``;
+    const letter=u[0]?u[0].toUpperCase():'U';
+    peopleHtml+=`<div class="person"><div class="av" ${pic}>${info.profilePic?'':letter}</div><b>@${u}</b><small>${info.fullName||''}</small><br><small>${counts[u]} posts</small><button class="followBtn${isF?' following':''}" onclick="toggleFollow('${u}',this)">${isF?'Following ✓':'Follow'}</button></div>`;
+  }
+  document.getElementById('people').innerHTML=peopleHtml||'<p style="color:#888">No people yet — invite friends!</p>';
+
+  // LATEST: newest first
+  const latest=[...posts].sort((a,b)=>(b.time||0)-(a.time||0)).slice(0,30);
+  document.getElementById('latest').innerHTML=latest.length?latest.map(p=>{
+    const m=getMedia(p); const info=usersMap[p.username]||{};
+    return `<div class="card">${m? (m.includes('.mp4')?`<video src="${m}" controls></video>`:`<img src="${m}">`):''}<div class="card-body"><b>@${p.username}</b> ${info.fullName?`• ${info.fullName}`:''}<br>${p.caption||''}<br><small>❤️ ${p.likes||0} likes • 💬 ${(p.comments||[]).length} comments • ${new Date(p.time||Date.now()).toLocaleString()}</small><br><br><button onclick="likePost('${getId(p)}')">❤️ Like</button><button onclick="location.href='home.html'" style="background:#eee;color:#111">View</button></div></div>`
+  }).join(''):'<p style="text-align:center;color:#888">No posts yet</p>';
+}
+async function likePost(id){
+  await fetch(API+'/posts/'+id+'/like',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.username})});
+  load();
+}
 load();
 </script></body></html>
