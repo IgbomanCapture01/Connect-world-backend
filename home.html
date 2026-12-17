@@ -6,11 +6,11 @@ body{margin:0;font-family:Arial;background:#fafafa;padding-bottom:80px}
 .logo{font-size:22px;font-weight:900;background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .top-icons{display:flex;gap:16px;align-items:center}
 .top-icons a{font-size:22px;text-decoration:none;color:#111;filter:grayscale(1) brightness(0.2)}
-.stories{display:flex;gap:12px;overflow-x:auto;padding:12px;background:#fff;border-bottom:1px solid #ddd}
-.story{text-align:center;min-width:64px;cursor:pointer;flex-shrink:0;position:relative}
-.story .simg{width:56px;height:56px;border-radius:50%;border:3px solid #d62976;background:linear-gradient(45deg,#feda75,#d62976);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;margin:0 auto;background-size:cover;background-position:center}
-.story .plus{position:absolute;right:4px;bottom:16px;background:#0095f6;color:#fff;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;border:2px solid #fff}
-.story small{font-size:11px;display:block;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:64px}
+.stories{display:flex;gap:16px;overflow-x:auto;padding:16px 14px;background:#fff;border-bottom:1px solid #eee}
+.story{text-align:center;min-width:72px;cursor:pointer;flex-shrink:0;position:relative}
+.story .simg{width:68px;height:68px;border-radius:50%;border:4px solid #e1306c;background:linear-gradient(135deg,#feda75 0%,#fa7e1e 40%,#d62976 100%);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:28px;margin:0 auto;background-size:cover;background-position:center;box-shadow:0 0 0 2px #fff}
+.story .plus{position:absolute;right:6px;bottom:22px;background:#0095f6;color:#fff;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;border:2.5px solid #fff}
+.story small{font-size:13px;display:block;margin-top:8px;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:72px}
 .card{background:#fff;margin:10px 0;border-bottom:1px solid #ddd}
 .card-head{display:flex;align-items:center;gap:10px;padding:10px 12px}
 .pav{width:42px;height:42px;border-radius:50%;background:linear-gradient(45deg,#feda75,#d62976);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;background-size:cover;background-position:center;flex-shrink:0}
@@ -30,7 +30,6 @@ body{margin:0;font-family:Arial;background:#fafafa;padding-bottom:80px}
 .comment{font-size:13px;margin:4px 0}
 .nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #dbdbdb;display:flex;justify-content:space-around;padding:12px 0;z-index:20}
 .nav a{font-size:24px;text-decoration:none}
-/* STORY VIEWER */
 .viewer{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;z-index:100;display:none;flex-direction:column}
 .viewer.open{display:flex}
 .progress{display:flex;gap:4px;padding:10px 10px 0}
@@ -46,7 +45,6 @@ body{margin:0;font-family:Arial;background:#fafafa;padding-bottom:80px}
 .viewerBottom{padding:12px;display:flex;gap:10px;align-items:center}
 .viewerBottom input{flex:1;padding:10px;border-radius:20px;border:none;outline:none}
 .viewerBottom button{background:none;border:none;color:#fff;font-size:20px;cursor:pointer}
-/* STORY UPLOAD SHEET */
 .sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;z-index:120;display:none;padding:18px;padding-bottom:30px}
 .sheet.open{display:block}
 .sheet button{width:100%;padding:13px;border:none;border-radius:12px;background:#0095f6;color:#fff;font-weight:700;margin-top:10px;font-size:15px}
@@ -54,36 +52,31 @@ body{margin:0;font-family:Arial;background:#fafafa;padding-bottom:80px}
 .previewStory{width:100%;max-height:300px;object-fit:cover;border-radius:12px;display:none;margin-top:10px}
 </style></head>
 <body>
-<div class="top"><div class="logo">VibeLoop</div><div class="top-icons"><a href="notifications.html">🔔</a><a href="create.html">💬</a></div></div>
+<div class="top"><div class="logo">VibeLoop</div><div class="top-icons"><a href="notifications.html">🔔</a><a href="messages.html">💬</a></div></div>
 <div class="stories" id="stories"></div>
 <div id="feed"></div>
 <div class="nav"><a href="home.html">🏠</a><a href="explore.html">🔍</a><a href="create.html">➕</a><a href="reels.html">🎬</a><a href="profile.html">👤</a></div>
-
-<!-- STORY VIEWER -->
 <div class="viewer" id="storyViewer">
   <div class="progress" id="storyProgress"></div>
   <div class="viewerTop"><div class="vpav" id="storyAv">U</div><div><b id="storyUser">@user</b><br><small id="storyTime" style="color:#ccc"></small></div><span style="margin-left:auto;font-size:26px;cursor:pointer" onclick="closeStory()">✕</span></div>
   <div class="viewerMedia" id="storyMedia"><div class="navZone left" onclick="prevStory()"></div><div class="navZone right" onclick="nextStory()"></div></div>
   <div class="viewerBottom"><input id="storyReply" placeholder="Reply to story..."><button onclick="sendStoryReply()">❤️</button></div>
 </div>
-
-<!-- STORY UPLOAD -->
 <div class="sheet" id="storySheet">
   <h3 style="margin:0">Add to Story <span style="float:right;cursor:pointer" onclick="closeStorySheet()">✕</span></h3>
-  <p style="color:#888;font-size:13px">Your story expires after 48 hours. Only your followers can see it.</p>
+  <p style="color:#888;font-size:13px">Your story expires after 48 hours.</p>
   <input type="file" id="storyFile" accept="image/*,video/*">
   <img class="previewStory" id="storyPreviewImg"><video class="previewStory" id="storyPreviewVideo" controls></video>
   <input id="storyCaption" placeholder="Add a caption (optional)..." style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-top:10px">
   <button id="storyPostBtn" onclick="postStory()">Share to Story</button>
   <button class="grey" onclick="closeStorySheet()">Cancel</button>
 </div>
-
 <script>
 const API='https://connect-world-backend-production-f81c3ab2.up.railway.app';
 let user=null;
 try{ user=JSON.parse(localStorage.getItem('vibeloop_user')||'null'); }catch(e){ user=null; }
 if(!user || !user.username) location.href='login.html';
-let usersCache={}, allStories=[], groupedStories={}, storyUserList=[], currentUserIdx=0, currentStoryIdx=0, storyTimer=null;
+let usersCache={}, groupedStories={}, storyUserList=[], currentUserIdx=0, currentStoryIdx=0, storyTimer=null;
 async function getUserInfo(username){
   if(usersCache[username]) return usersCache[username];
   try{ const r=await fetch(API+'/user/'+username); if(r.ok){ const d=await r.json(); usersCache[username]=d; return d; } }catch(e){}
@@ -101,36 +94,45 @@ function storyAvatar(username){
   const letter = info.profilePic ? '' : username[0].toUpperCase();
   return `<div class="simg" ${style}>${letter}</div>`;
 }
-function isExpired(s){ return (Date.now() - (s.time||0)) > 48*60*60*1000; }
 function timeAgo(t){ const d=Math.floor((Date.now()-t)/1000/60); if(d<1) return 'Just now'; if(d<60) return d+'m ago'; const h=Math.floor(d/60); if(h<24) return h+'h ago'; return Math.floor(h/24)+'d ago'; }
 async function load(){
-  const [pr,sr]=await Promise.all([fetch(API+'/posts'), fetch(API+'/stories')]);
-  const posts=await pr.json(); let stories=await sr.json();
-  // 48H EXPIRY + remove empty
-  stories = stories.filter(s=> (s.media||s.image||'').trim()!=='' && !isExpired(s));
-  allStories=stories;
-  // Group by user, keep all stories per user (for navigation)
-  groupedStories={};
-  stories.forEach(s=>{ if(!groupedStories[s.username]) groupedStories[s.username]=[]; groupedStories[s.username].push(s); });
-  Object.keys(groupedStories).forEach(u=>groupedStories[u].sort((a,b)=>(a.time||0)-(b.time||0)));
-  const usernames=[...new Set([...posts.map(p=>p.username), ...stories.map(s=>s.username)])];
-  await Promise.all(usernames.map(u=>getUserInfo(u)));
-  // STORIES ROW - 1 circle per user, shows count if multiple
-  const myCount = groupedStories[user.username] ? groupedStories[user.username].length : 0;
-  let storyHtml=`<div class="story" onclick="openStorySheet()"><div class="simg" ${usersCache[user.username]?.profilePic?`style="background-image:url(${usersCache[user.username].profilePic})"`:''}>${usersCache[user.username]?.profilePic?'':user.username[0].toUpperCase()}</div><span class="plus">+</span><small>Your Story${myCount?` (${myCount})`:''}</small></div>`;
-  storyUserList=Object.keys(groupedStories).filter(u=>u!==user.username);
-  storyHtml+=storyUserList.map((u,idx)=>{ const count=groupedStories[u].length; return `<div class="story" onclick="openStory('${u}')">${storyAvatar(u)}<small>${u}${count>1?` (${count})`:''}</small></div>` }).join('');
-  document.getElementById('stories').innerHTML=storyHtml;
-  if(!posts.length){ document.getElementById('feed').innerHTML='<p style="text-align:center;color:#888;padding:40px">No posts yet<br><button onclick="location.href=\'create.html\'" style="padding:10px 20px;border:none;border-radius:20px;background:#0095f6;color:#fff;font-weight:700;margin-top:10px">Create first post</button></p>'; return; }
-  document.getElementById('feed').innerHTML=posts.map(p=>{
-    const m=p.image||p.media||''; const pid=p._id||p.id;
-    const isLiked=(p.likedBy||[]).includes(user.username);
-    const info=usersCache[p.username]||{};
-    const displayName=info.fullName||p.username;
-    return `<div class="card"><div class="card-head">${avatarHtml(p.username)}<div><b>${displayName}</b><br><small>@${p.username} • ${new Date(p.time||Date.now()).toLocaleString()}</small></div><button class="followBtn" onclick="toggleFollow('${p.username}',this)">Follow</button></div><div class="caption-top"><b>${displayName}</b> ${p.caption||''}</div>${m? (m.includes('.mp4')||m.includes('video')?`<video src="${m}" controls></video>`:`<img src="${m}">`):''}<div class="card-body"><div class="actions"><button onclick="likePost('${pid}',this)">${isLiked?'❤️':'🤍'} ${p.likes||0}</button><span onclick="document.getElementById('c-${pid}').focus()">💬 ${(p.comments||[]).length}</span><span onclick="sharePost('${pid}',this)">↗️ ${p.shares||0}</span><span onclick="savePost('${pid}')">🔖</span></div><div id="comments-${pid}">${(p.comments||[]).slice(-3).map(c=>`<div class="comment"><b>${c.username}</b> ${c.text}</div>`).join('')}</div><div class="cbox"><input id="c-${pid}" placeholder="Add a comment..."><button onclick="addComment('${pid}')">Post</button></div></div></div>`;
-  }).join('');
+  try{
+    const [pr,sr]=await Promise.all([fetch(API+'/posts'), fetch(API+'/stories')]);
+    let postsRaw=await pr.json(); let storiesRaw=await sr.json();
+    let posts = Array.isArray(postsRaw) ? postsRaw : (postsRaw.posts||[]);
+    let stories = Array.isArray(storiesRaw) ? storiesRaw : (storiesRaw.stories||[]);
+    // Stories: keep only with media, not expired 48h, parse time safely
+    stories = stories.filter(s=>{
+      const m=(s.media||s.image||'').trim(); if(!m) return false;
+      const t=new Date(s.time||s.createdAt||Date.now()).getTime(); if(isNaN(t)) return true;
+      return (Date.now()-t) < 48*60*60*1000;
+    });
+    groupedStories={};
+    stories.forEach(s=>{ if(!groupedStories[s.username]) groupedStories[s.username]=[]; groupedStories[s.username].push(s); });
+    Object.keys(groupedStories).forEach(u=>groupedStories[u].sort((a,b)=> (new Date(a.time).getTime()||0)-(new Date(b.time).getTime()||0)));
+    const usernames=[...new Set([...posts.map(p=>p.username), ...stories.map(s=>s.username)])];
+    await Promise.all(usernames.map(u=>getUserInfo(u)));
+    // STORIES ROW - Your Story first
+    const myCount = groupedStories[user.username] ? groupedStories[user.username].length : 0;
+    let storyHtml=`<div class="story" onclick="${myCount>0 ? `openStory('${user.username}')` : `openStorySheet()`}"><div class="simg" ${usersCache[user.username]?.profilePic?`style="background-image:url(${usersCache[user.username].profilePic})"`:''}>${usersCache[user.username]?.profilePic?'':user.username[0].toUpperCase()}</div><span class="plus">+</span><small>Your Story</small></div>`;
+    storyUserList=Object.keys(groupedStories);
+    storyUserList.sort((a,b)=> a===user.username ? -1 : b===user.username ? 1 : 0);
+    storyHtml+=storyUserList.filter(u=>u!==user.username).map(u=>`<div class="story" onclick="openStory('${u}')">${storyAvatar(u)}<small>${u}</small></div>`).join('');
+    document.getElementById('stories').innerHTML=storyHtml;
+    if(!posts.length){ document.getElementById('feed').innerHTML='<p style="text-align:center;color:#888;padding:40px">No posts yet<br><button onclick="location.href=\'create.html\'" style="padding:10px 20px;border:none;border-radius:20px;background:#0095f6;color:#fff;font-weight:700;margin-top:10px">Create first post</button></p>'; return; }
+    document.getElementById('feed').innerHTML=posts.map(p=>{
+      const m=p.image||p.media||''; const pid=p._id||p.id;
+      const isLiked=(p.likedBy||[]).includes(user.username);
+      const info=usersCache[p.username]||{};
+      const displayName=info.fullName||p.username;
+      return `<div class="card"><div class="card-head">${avatarHtml(p.username)}<div><b>${displayName}</b><br><small>@${p.username} • ${new Date(p.time||Date.now()).toLocaleString()}</small></div>${p.username!==user.username?`<button class="followBtn" onclick="toggleFollow('${p.username}',this)">Follow</button>`:''}</div><div class="caption-top"><b>${displayName}</b> ${p.caption||''}</div>${m? (m.includes('.mp4')||m.includes('video')?`<video src="${m}" controls></video>`:`<img src="${m}">`):''}<div class="card-body"><div class="actions"><button onclick="likePost('${pid}',this)">${isLiked?'❤️':'🤍'} ${p.likes||0}</button><span onclick="document.getElementById('c-${pid}').focus()">💬 ${(p.comments||[]).length}</span><span onclick="sharePost('${pid}',this)">↗️ ${p.shares||0}</span><span onclick="savePost('${pid}')">🔖</span></div><div id="comments-${pid}">${(p.comments||[]).slice(-3).map(c=>`<div class="comment"><b>${c.username}</b> ${c.text}</div>`).join('')}</div><div class="cbox"><input id="c-${pid}" placeholder="Add a comment..."><button onclick="addComment('${pid}')">Post</button></div></div></div>`;
+    }).join('');
+    posts.forEach(async p=>{
+      if(p.username===user.username) return;
+      try{ const r=await fetch(API+'/is-following/'+user.username+'/'+p.username); const d=await r.json(); if(d.isFollowing){ document.querySelectorAll('.followBtn').forEach(b=>{ if(b.getAttribute('onclick')?.includes("'"+p.username+"'")){ b.innerText='Following ✓'; b.classList.add('done'); } }); } }catch(e){}
+    });
+  }catch(e){ console.error('Load failed:', e); document.getElementById('feed').innerHTML='<p style="text-align:center;color:red;padding:20px">Failed to load feed. Check backend is running.<br><button onclick="load()">Retry</button></p>'; }
 }
-// STORY VIEWER LOGIC
 function openStory(username){
   currentUserIdx = storyUserList.indexOf(username);
   currentStoryIdx = 0;
@@ -145,12 +147,13 @@ function showStory(){
   const media = s.media||s.image||'';
   const info = usersCache[username]||{};
   document.getElementById('storyUser').innerText='@'+username;
-  document.getElementById('storyTime').innerText=timeAgo(s.time||Date.now())+' • Expires in '+Math.max(0,48-Math.floor((Date.now()-(s.time||Date.now()))/3600000))+'h';
+  const t = new Date(s.time||Date.now()).getTime();
+  document.getElementById('storyTime').innerText=timeAgo(t)+' • Expires in '+Math.max(0,48-Math.floor((Date.now()-t)/3600000))+'h';
   const av=document.getElementById('storyAv');
   if(info.profilePic){ av.style.backgroundImage=`url(${info.profilePic})`; av.innerText=''; } else av.innerText=username[0].toUpperCase();
   document.getElementById('storyProgress').innerHTML=list.map((_,i)=>`<div><i style="width:${i<currentStoryIdx?100:(i===currentStoryIdx?50:0)}%"></i></div>`).join('');
   const container=document.getElementById('storyMedia');
-  const oldMedia=container.querySelector('img,video'); if(oldMedia && oldMedia.tagName==='VIDEO') oldMedia.pause();
+  const oldV=container.querySelector('video'); if(oldV) oldV.pause();
   container.querySelectorAll('img,video').forEach(el=>el.remove());
   let el;
   if(media.includes('.mp4')||media.includes('video')){ el=document.createElement('video'); el.src=media; el.controls=true; el.autoplay=true; } else { el=document.createElement('img'); el.src=media; }
@@ -172,7 +175,6 @@ function prevStory(){
 }
 function closeStory(){ clearTimeout(storyTimer); document.getElementById('storyViewer').classList.remove('open'); const v=document.querySelector('#storyMedia video'); if(v) v.pause(); }
 function sendStoryReply(){ const t=document.getElementById('storyReply').value; if(t) alert('Reply sent ❤️'); document.getElementById('storyReply').value=''; nextStory(); }
-// STORY UPLOAD - NOT CREATE POST
 let storyFile=null;
 function openStorySheet(){ document.getElementById('storySheet').classList.add('open'); }
 function closeStorySheet(){ document.getElementById('storySheet').classList.remove('open'); }
@@ -189,12 +191,16 @@ async function postStory(){
     const fd=new FormData(); fd.append('file', storyFile);
     const ur=await fetch(API+'/upload',{method:'POST',body:fd}); const ud=await ur.json();
     if(!ud.url) throw new Error('Upload failed');
+    const mediaUrl=ud.url;
     const caption=document.getElementById('storyCaption').value;
-    await fetch(API+'/stories',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.username, media:ud.url, image:ud.url, caption, time:Date.now()})});
-    btn.disabled=false; btn.innerText='Share to Story'; closeStorySheet(); storyFile=null; document.getElementById('storyFile').value=''; load();
-  }catch(e){ alert(e.message); btn.disabled=false; btn.innerText='Share to Story'; }
+    const sr=await fetch(API+'/stories',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.username, media:mediaUrl, image:mediaUrl, caption, time:Date.now()})});
+    const sd=await sr.json().catch(()=>({}));
+    if(!sr.ok) throw new Error(sd.message||'Story save failed');
+    btn.disabled=false; btn.innerText='Share to Story'; closeStorySheet(); storyFile=null; document.getElementById('storyFile').value=''; document.getElementById('storyPreviewImg').style.display='none'; document.getElementById('storyPreviewVideo').style.display='none'; document.getElementById('storyCaption').value='';
+    alert('Story posted ✅');
+    setTimeout(load, 500);
+  }catch(e){ alert('Story failed: '+e.message); btn.disabled=false; btn.innerText='Share to Story'; }
 }
-// POSTS
 async function likePost(id, btn){
   const r=await fetch(API+'/posts/'+id+'/like',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.username})});
   const d=await r.json(); const liked=(d.likedBy||[]).includes(user.username);
@@ -206,7 +212,7 @@ async function addComment(id){
   const d=await r.json(); inp.value='';
   document.getElementById('comments-'+id).innerHTML=(d.comments||[]).slice(-3).map(c=>`<div class="comment"><b>${c.username}</b> ${c.text}</div>`).join('');
 }
-async function sharePost(id, el){ await fetch(API+'/posts/'+id+'/share',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.username})}); load(); }
+async function sharePost(id){ await fetch(API+'/posts/'+id+'/share',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.username})}); load(); }
 async function toggleFollow(name, btn){
   const r=await fetch(API+'/follow',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({follower:user.username,following:name})});
   const d=await r.json(); btn.innerText=d.isFollowing?'Following ✓':'Follow'; btn.classList.toggle('done', d.isFollowing);
