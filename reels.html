@@ -1,162 +1,17 @@
 <!DOCTYPE html>
-<html>
-<head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VibeLoop - Reels</title>
-<style>
-  *{margin:0;padding:0;box-sizing:border-box}
-  body{background:#000;font-family:Arial, sans-serif;display:flex;justify-content:center}
-  .phone{width:100%;max-width:420px;height:100vh;position:relative;overflow:hidden;background:#000}
-  .top{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:16px 18px;color:white;font-size:22px;font-weight:800}
-  .top span{cursor:pointer}
-  .reel{position:absolute;top:0;left:0;width:100%;height:100%;display:none}
-  .reel.active{display:block}
-  .reel img,.reel video{width:100%;height:100%;object-fit:cover}
-  .reel .overlay{position:absolute;bottom:0;left:0;right:0;height:50%;background:linear-gradient(transparent,rgba(0,0,0,0.7))}
-  .side{position:absolute;right:12px;bottom:140px;z-index:10;display:flex;flex-direction:column;gap:18px;text-align:center;color:white}
-  .side div{cursor:pointer}
-  .side .icon{font-size:32px}
-  .side small{font-size:12px;display:block}
-  .info{position:absolute;left:14px;bottom:90px;right:70px;z-index:10;color:white}
-  .info .user{display:flex;align-items:center;gap:10px}
-  .info .user img{width:42px;height:42px;border-radius:50%;border:2px solid white;object-fit:cover;cursor:pointer}
-  .info .follow{border:1px solid white;padding:5px 12px;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer;background:transparent;color:white}
-  .info p{font-size:14px;line-height:1.5;margin-top:8px}
-  .info p b{color:#A78BFA}
-  .music{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,0.5);padding:8px 10px;border-radius:20px;margin-top:10px;font-size:12px;cursor:pointer}
-  .swipe{position:absolute;right:12px;top:50%;transform:translateY(-50%);z-index:10;color:white;text-align:center;font-size:11px}
-  .swipe div{cursor:pointer;font-size:24px;background:rgba(0,0,0,0.5);width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:6px 0}
-  .popup{display:none;position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;height:100vh;background:rgba(0,0,0,0.6);z-index:99;align-items:flex-end;justify-content:center}
-  .popup-card{background:white;width:100%;border-radius:20px 20px 0 0;padding:20px;max-height:75vh;overflow:auto}
-  .popup-card h3{margin-bottom:12px}
-  .popup-card button{width:100%;padding:13px;margin-top:10px;border-radius:12px;border:1px solid #ddd;background:white;font-weight:700}
-  .popup-card .close{background:#4F21D8;color:white;border:none}
-  .popup-card input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;outline:none}
-  .comment{padding:8px 0;border-bottom:1px solid #eee;font-size:14px}
-  .nav{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,0.6);display:flex;justify-content:space-around;align-items:center;padding:12px 10px;z-index:20}
-  .nav span{font-size:28px;cursor:pointer;color:white}
-  .nav .add{background:#4F21D8;color:white;width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:32px}
-  .nav .active{color:#A78BFA}
-  #toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:white;color:#111;padding:10px 18px;border-radius:20px;font-size:14px;display:none;z-index:200;font-weight:700}
-  #playBtn{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:60px;z-index:5;display:none;pointer-events:none}
-</style>
-</head>
-<body>
-<div class="phone">
-  <div class="top"><span>Reels</span><span onclick="openCamera()">📷</span></div>
-
-  <!-- REEL 1 -->
-  <div class="reel active" id="reel0">
-    <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=800&q=80" onclick="togglePlay(0)">
-    <div class="overlay"></div>
-    <div id="playBtn">▶️</div>
-    <div class="side">
-      <div onclick="doLike(0,this)"><div class="icon" id="like0">♡</div><small id="likeCount0">12.3k</small></div>
-      <div onclick="openComments(0)"><div class="icon">💬</div><small>842</small></div>
-      <div onclick="openShare()"><div class="icon">✈️</div><small>321</small></div>
-      <div onclick="doSave(this)"><div class="icon">🔖</div><small>Save</small></div>
-      <div onclick="openMore()"><div class="icon">•••</div></div>
-    </div>
-    <div class="info">
-      <div class="user"><img onclick="openProfile('maya_beats')" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&q=80"><b onclick="openProfile('maya_beats')">@maya_beats</b><button class="follow" id="follow0" onclick="doFollow(0,this)">Follow</button></div>
-      <p>little dance to the new beat 💃✨ <b onclick="searchTag('#dance')">#dance</b> <b onclick="searchTag('#vibeloop')">#vibeloop</b> <b onclick="searchTag('#fyp')">#fyp</b></p>
-      <div class="music" onclick="showToast('Playing: Upbeat Summer Vibes - maya_beats 🎵')">🎵 Original sound · maya_beats — Upbeat Summer Vibes</div>
-    </div>
-  </div>
-
-  <!-- REEL 2 -->
-  <div class="reel" id="reel1">
-    <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=80" onclick="togglePlay(1)">
-    <div class="overlay"></div>
-    <div class="side">
-      <div onclick="doLike(1,this)"><div class="icon" id="like1">♡</div><small id="likeCount1">8.1k</small></div>
-      <div onclick="openComments(1)"><div class="icon">💬</div><small>412</small></div>
-      <div onclick="openShare()"><div class="icon">✈️</div><small>189</small></div>
-      <div onclick="doSave(this)"><div class="icon">🔖</div><small>Save</small></div>
-      <div onclick="openMore()"><div class="icon">•••</div></div>
-    </div>
-    <div class="info">
-      <div class="user"><img onclick="openProfile('sophia_travels')" src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&q=80"><b onclick="openProfile('sophia_travels')">@sophia_travels</b><button class="follow" id="follow1" onclick="doFollow(1,this)">Follow</button></div>
-      <p>Mountain views are unreal 🏔️ <b onclick="searchTag('#travel')">#travel</b> <b onclick="searchTag('#nature')">#nature</b></p>
-      <div class="music" onclick="showToast('Playing: Mountain Chill - sophia 🎵')">🎵 Original sound · sophia — Mountain Chill</div>
-    </div>
-  </div>
-
-  <!-- REEL 3 -->
-  <div class="reel" id="reel2">
-    <img src="https://images.unsplash.com/photo-1541167760496-1628856ab772?w=800&q=80" onclick="togglePlay(2)">
-    <div class="overlay"></div>
-    <div class="side">
-      <div onclick="doLike(2,this)"><div class="icon" id="like2">♡</div><small id="likeCount2">5.6k</small></div>
-      <div onclick="openComments(2)"><div class="icon">💬</div><small>298</small></div>
-      <div onclick="openShare()"><div class="icon">✈️</div><small>98</small></div>
-      <div onclick="doSave(this)"><div class="icon">🔖</div><small>Save</small></div>
-      <div onclick="openMore()"><div class="icon">•••</div></div>
-    </div>
-    <div class="info">
-      <div class="user"><img onclick="openProfile('alexa_vibes')" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&q=80"><b onclick="openProfile('alexa_vibes')">@alexa_vibes</b><button class="follow" id="follow2" onclick="doFollow(2,this)">Follow</button></div>
-      <p>Best coffee in town ☕ <b onclick="searchTag('#foodie')">#foodie</b> <b onclick="searchTag('#coffee')">#coffee</b></p>
-      <div class="music" onclick="showToast('Playing: Coffee Vibes - alexa 🎵')">🎵 Original sound · alexa — Coffee Vibes</div>
-    </div>
-  </div>
-
-  <div class="swipe"><div onclick="prevReel()">↑</div> <span id="reelNum">1 / 3</span> <div onclick="nextReel()">↓</div></div>
-
-  <div class="nav">
-    <span onclick="window.location.href='home.html'">🏠</span>
-    <span onclick="window.location.href='explore.html'">🔍</span>
-    <span class="add" onclick="window.location.href='create.html'">+</span>
-    <span onclick="window.location.href='home.html'">❤️</span>
-    <span onclick="window.location.href='profile.html'">👤</span>
-  </div>
-</div>
-
-<div class="popup" id="commentPopup"><div class="popup-card"><h3 id="commentTitle">Comments • 842</h3><div id="commentList"><div class="comment"><b>jordan:</b> This is fire! 🔥</div><div class="comment"><b>mia:</b> Love the moves!</div><div class="comment"><b>alexa:</b> Teach me please!</div></div><div style="display:flex;gap:8px;margin-top:12px"><input id="commentInput" placeholder="Add a comment..."><button style="width:auto;padding:12px 18px" onclick="postComment()">Post</button></div><button class="close" onclick="closePopup('commentPopup')">Close</button></div></div>
-
-<div class="popup" id="sharePopup"><div class="popup-card"><h3>Share Reel</h3><button onclick="copyLink()">📋 Copy Link</button><button onclick="showToast('Shared to Chat');closePopup('sharePopup')">💬 Share to Chat</button><button onclick="showToast('Shared to Story');closePopup('sharePopup')">📸 Share to Story</button><button class="close" onclick="closePopup('sharePopup')">Cancel</button></div></div>
-
-<div class="popup" id="morePopup"><div class="popup-card"><h3>More Options</h3><button onclick="showToast('Link copied');closePopup('morePopup')">🔗 Copy Link</button><button onclick="showToast('You will not see this reel again');closePopup('morePopup');nextReel()">🙈 Not Interested</button><button onclick="showToast('Thanks! We will show less like this');closePopup('morePopup')">🚩 Report</button><button class="close" onclick="closePopup('morePopup')">Cancel</button></div></div>
-
-<div id="toast"></div>
-
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reels</title>
+<style>body{margin:0;background:#000;color:#fff;font-family:Arial} .top{padding:12px;text-align:center;font-weight:900} .reel{position:relative;height:calc(100vh - 120px);display:flex;align-items:center;justify-content:center;background:#111;margin:10px;border-radius:16px;overflow:hidden} video,img{width:100%;height:100%;object-fit:cover} .info{position:absolute;bottom:14px;left:12px;right:60px} .side{position:absolute;right:12px;bottom:60px;display:flex;flex-direction:column;gap:16px;text-align:center} .side button{background:none;border:none;color:#fff;font-size:26px;cursor:pointer} .nav{position:fixed;bottom:0;left:0;right:0;background:#000;border-top:1px solid #222;display:flex;justify-content:space-around;padding:12px 0}.nav a{font-size:24px;text-decoration:none;color:#fff} input{width:calc(100% - 20px);margin:10px;padding:12px;border-radius:10px;border:1px solid #333;background:#111;color:#fff} button.post{width:calc(100% - 20px);margin:0 10px 10px;padding:12px;background:#0095f6;border:none;border-radius:10px;color:#fff;font-weight:700}</style></head>
+<body><div class="top">Reels 🎬</div>
+<input type="file" id="reelFile" accept="video/*,image/*"><input id="cap" placeholder="Reel caption..."><button class="post" onclick="postReel()">Post Reel</button>
+<div id="list" style="padding-bottom:80px"></div>
+<div class="nav"><a href="home.html">🏠</a><a href="explore.html">🔍</a><a href="create.html">➕</a><a href="reels.html">🎬</a><a href="profile.html">👤</a></div>
 <script>
-  var current = 0;
-  var likes = [12300, 8100, 5600];
-  var liked = [false,false,false];
-
-  function showToast(m){ var t=document.getElementById('toast'); t.innerText=m; t.style.display='block'; setTimeout(function(){t.style.display='none'},2000); }
-  function closePopup(id){ document.getElementById(id).style.display='none'; }
-  function showReel(n){
-    if(n<0) n=2; if(n>2) n=0;
-    current=n;
-    document.querySelectorAll('.reel').forEach(function(r){ r.classList.remove('active'); });
-    document.getElementById('reel'+n).classList.add('active');
-    document.getElementById('reelNum').innerText = (n+1)+' / 3';
-  }
-  function nextReel(){ showReel(current+1); }
-  function prevReel(){ showReel(current-1); }
-  function togglePlay(n){ var b=document.getElementById('playBtn'); b.style.display='block'; setTimeout(function(){b.style.display='none'},600); showToast(current===n ? 'Playing...' : 'Paused'); }
-  function doLike(n,el){
-    liked[n]=!liked[n];
-    var btn=document.getElementById('like'+n);
-    if(liked[n]){ btn.innerText='❤️'; likes[n]+=1; showToast('Liked!'); }
-    else { btn.innerText='♡'; likes[n]-=1; }
-    document.getElementById('likeCount'+n).innerText = (likes[n]/1000).toFixed(1)+'k';
-  }
-  function doFollow(n,btn){ if(btn.innerText==='Follow'){ btn.innerText='Following'; btn.style.background='white'; btn.style.color='black'; showToast('Following!'); } else { btn.innerText='Follow'; btn.style.background='transparent'; btn.style.color='white'; } }
-  function doSave(el){ var icon=el.querySelector('.icon'); if(icon.innerText==='🔖'){ icon.innerText='📕'; showToast('Saved to collection'); } else { icon.innerText='🔖'; showToast('Removed from saved'); } }
-  function openComments(n){ document.getElementById('commentTitle').innerText='Comments • Reel '+(n+1); document.getElementById('commentPopup').style.display='flex'; }
-  function postComment(){ var v=document.getElementById('commentInput').value; if(!v){showToast('Type a comment');return;} document.getElementById('commentList').innerHTML += '<div class="comment"><b>You:</b> '+v+'</div>'; document.getElementById('commentInput').value=''; showToast('Comment posted!'); }
-  function openShare(){ document.getElementById('sharePopup').style.display='flex'; }
-  function copyLink(){ navigator.clipboard.writeText('https://igbomancapture01.github.io/connect-world-backend/reels.html'); showToast('Link copied!'); closePopup('sharePopup'); }
-  function openMore(){ document.getElementById('morePopup').style.display='flex'; }
-  function openProfile(name){ showToast('Opening '+name); setTimeout(function(){window.location.href='profile.html'},500); }
-  function searchTag(tag){ showToast('Showing '+tag+' reels'); window.location.href='explore.html'; }
-  function openCamera(){ window.location.href='create.html'; }
-  // Swipe up/down on phone
-  var startY=0;
-  document.addEventListener('touchstart', function(e){ startY=e.touches[0].clientY; });
-  document.addEventListener('touchend', function(e){ var diff=startY-e.changedTouches[0].clientY; if(diff>50) nextReel(); if(diff<-50) prevReel(); });
-</script>
-</body>
-  </html>
+const API='https://connect-world-backend-production-f81c3ab2.up.railway.app';
+const user=JSON.parse(localStorage.getItem('vibeloop_user')||'null'); if(!user) location.href='login.html';
+async function load(){ const r=await fetch(API+'/reels'); const reels=await r.json(); document.getElementById('list').innerHTML=reels.length?reels.map(x=>`<div class="reel">${x.media.includes('.mp4')?`<video src="${x.media}" controls autoplay muted loop></video>`:`<img src="${x.media}">`}<div class="info"><b>@${x.username}</b><br>${x.caption||''}</div><div class="side"><button onclick="likeReel('${x.id}')">❤️<br><span style="font-size:12px">${x.likes||0}</span></button><button onclick="commentReel('${x.id}')">💬<br><span style="font-size:12px">${(x.comments||[]).length}</span></button><button onclick="shareReel('${x.id}')">↗️</button></div></div>`).join(''):'<p style="text-align:center;color:#888">No reels yet — be first!</p>'; }
+async function postReel(){ const f=document.getElementById('reelFile').files[0]; if(!f) return alert('Pick video/photo'); const fd=new FormData(); fd.append('file',f); const ur=await fetch(API+'/upload',{method:'POST',body:fd}); const ud=await ur.json(); if(!ud.url) return alert('Upload failed'); await fetch(API+'/reels',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.username,media:ud.url,caption:document.getElementById('cap').value})}); alert('Reel posted!'); load(); }
+async function likeReel(id){ await fetch(API+'/reels/'+id+'/like',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.username})}); load(); }
+async function commentReel(id){ const t=prompt('Write comment:'); if(!t) return; await fetch(API+'/reels/'+id+'/comment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.username,text:t})}); load(); }
+async function shareReel(id){ await navigator.clipboard.writeText(location.href); alert('Reel link copied!'); }
+load();
+</script></body></html>
