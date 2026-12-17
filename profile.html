@@ -3,6 +3,9 @@
 <style>
 body{margin:0;font-family:Arial;background:#fafafa}
 .top{padding:14px;text-align:center;font-weight:900;background:#fff;border-bottom:1px solid #ddd;position:relative;z-index:10}
+#profileWrap{opacity:0;transition:opacity .3s}
+#profileWrap.loaded{opacity:1}
+#loadingBar{text-align:center;padding:40px;color:#888}
 .coverWrap{position:relative;height:180px;background:#ddd;background-size:cover;background-position:center}
 .coverWrap button{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff;border:none;padding:8px 12px;border-radius:20px;cursor:pointer;z-index:2}
 .avatarWrap{position:absolute;left:50%;bottom:-55px;transform:translateX(-50%);z-index:10}
@@ -25,13 +28,15 @@ button.grey{background:#eee;color:#111}
 </style></head>
 <body>
 <div class="top">Profile 👤</div>
+<div id="loadingBar">Loading profile...</div>
+<div id="profileWrap">
 <div class="coverWrap" id="cover">
   <button onclick="document.getElementById('coverFile').click()">Change Cover</button>
-  <div class="avatarWrap"><div class="avatar" id="av" onclick="document.getElementById('picFile').click()">U</div></div>
+  <div class="avatarWrap"><div class="avatar" id="av" onclick="document.getElementById('picFile').click()">...</div></div>
 </div>
 <div class="head">
   <p style="font-size:12px;color:#888;margin:0">Tap photo to change</p>
-  <h2 id="name" style="margin:6px 0 2px">@user</h2>
+  <h2 id="name" style="margin:6px 0 2px">Loading...</h2>
   <p id="fullName" style="margin:2px"></p>
   <p class="bio" id="bio"></p>
   <p id="meta" style="font-size:13px;color:#666"></p>
@@ -39,6 +44,7 @@ button.grey{background:#eee;color:#111}
   <button onclick="openEdit()">Edit Profile</button> <button class="grey" onclick="logout()">Logout</button>
 </div>
 <div id="myPosts" style="padding-bottom:80px"></div>
+</div>
 <input type="file" id="picFile" accept="image/*" hidden>
 <input type="file" id="coverFile" accept="image/*" hidden>
 <div class="sheet" id="editSheet"><h3>Edit Profile <span style="float:right;cursor:pointer" onclick="closeEdit()">✕</span></h3>
@@ -75,6 +81,8 @@ async function load(){
   const mine=posts.filter(p=>p.username===user.username);
   document.getElementById('postsCount').innerText=mine.length;
   document.getElementById('myPosts').innerHTML=mine.length?mine.map(p=>{ const m=getMedia(p); const pid=getId(p); return `<div class="card">${m? (m.includes('.mp4')?`<video src="${m}" controls></video>`:`<img src="${m}">`):''}<div class="card-body"><b>${p.caption||''}</b><br><small>${p.likes||0} likes • ${(p.comments||[]).length} comments</small><br><br><button class="red" onclick="delPost('${pid}')">Delete</button></div></div>` }).join(''):'<p style="text-align:center;color:#888">No posts yet</p>';
+  document.getElementById('loadingBar').style.display='none';
+  document.getElementById('profileWrap').classList.add('loaded');
 }
 function openEdit(){ document.getElementById('eFullName').value=myData.fullName||''; document.getElementById('eBio').value=myData.bio||''; document.getElementById('eLocation').value=myData.location||''; document.getElementById('ePhone').value=myData.phone||''; document.getElementById('eGender').value=myData.gender||''; document.getElementById('eBirthDate').value=myData.birthDate||''; document.getElementById('eWebsite').value=myData.website||''; document.getElementById('editSheet').classList.add('open'); }
 function closeEdit(){ document.getElementById('editSheet').classList.remove('open'); }
