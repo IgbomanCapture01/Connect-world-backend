@@ -18,7 +18,7 @@ mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/vibeloop'
 const Post = mongoose.model('Post', new mongoose.Schema({username:String,email:String,caption:String,media:String,image:String,likes:{type:Number,default:0},likedBy:[String],comments:[{username:String,text:String,time:Number}],shares:{type:Number,default:0},time:{type:Number,default:Date.now}}, {strict:false}));
 const Story = mongoose.model('Story', new mongoose.Schema({username:String,media:String,image:String,time:{type:Number,default:Date.now}}, {strict:false}));
 const Reel = mongoose.model('Reel', new mongoose.Schema({username:String,caption:String,media:String,image:String,likes:{type:Number,default:0},likedBy:[String],comments:[{username:String,text:String,time:Number}],shares:{type:Number,default:0},time:{type:Number,default:Date.now}}, {strict:false}));
-const User = mongoose.model('User', new mongoose.Schema({username:String,email:String,password:String}, {strict:false}));
+const User = mongoose.model('User', new mongoose.Schema({username:String,email:String,password:String,fullName:String,birthDate:String,gender:String,phone:String,bio:String,location:String,website:String,profilePic:String,coverPic:String,acceptedTerms:Boolean,acceptedTermsAt:Number}, {strict:false}));
 const Follow = mongoose.model('Follow', new mongoose.Schema({follower:String,following:String}, {strict:false}));
 const Notif = mongoose.model('Notif', new mongoose.Schema({to:String,from:String,type:String,text:String,postId:String,time:Number,read:{type:Boolean,default:false}}, {strict:false}));
 
@@ -69,10 +69,13 @@ app.get('/is-following/:follower/:following', async (req,res)=>{ res.json({isFol
 app.get('/notifications/:username', async (req,res)=>res.json(await Notif.find({to:req.params.username}).sort({time:-1}).limit(200)));
 app.post('/notifications/:username/read', async (req,res)=>{ await Notif.updateMany({to:req.params.username},{read:true}); res.json({success:true}); });
 
-app.post('/signup', async (req,res)=>{ const {username,email,password}=req.body; if(await User.findOne({email})) return res.status(400).json({error:'User exists'}); if(await User.findOne({username})) return res.status(400).json({error:'Username taken'}); const user=await new User({username,email,password}).save(); res.json({success:true, user:{username,email,id:user._id}}); });
+// USER - FULL PROFILE + TERMS
+app.post('/signup', async (req,res)=>{ const {username,email,password}=req.body; if(await User.findOne({email})) return res.status(400).json({error:'User exists'}); if(await User.findOne({username})) return res.status(400).json({error:'Username taken'}); const user=await new User(req.body).save(); res.json({success:true, user:{username,email,id:user._id}}); });
 app.post('/login', async (req,res)=>{ const {email,password}=req.body; const user=await User.findOne({email,password}); if(!user) return res.status(400).json({error:'Wrong email or password'}); res.json({success:true, user:{username:user.username,email:user.email,id:user._id}}); });
+app.get('/user/:username', async (req,res)=>{ const u=await User.findOne({username:req.params.username}); if(!u) return res.status(404).json({error:'Not found'}); res.json({username:u.username,email:u.email,fullName:u.fullName||'',birthDate:u.birthDate||'',gender:u.gender||'',phone:u.phone||'',bio:u.bio||'',location:u.location||'',website:u.website||'',profilePic:u.profilePic||'',coverPic:u.coverPic||''}); });
+app.post('/user/:username/update', async (req,res)=>{ const u=await User.findOneAndUpdate({username:req.params.username}, req.body, {new:true}); if(!u) return res.status(404).json({error:'Not found'}); res.json({success:true, user:{username:u.username,fullName:u.fullName,bio:u.bio,profilePic:u.profilePic,coverPic:u.coverPic}}); });
 
 app.get('/', (req,res)=>res.sendFile(path.join(__dirname,'home.html')));
-['home.html','login.html','signup.html','create.html','explore.html','profile.html','reels.html','notifications.html'].forEach(f=>{ app.get('/'+f, (req,res)=>res.sendFile(path.join(__dirname,f))); });
+['home.html','login.html','signup.html','create.html','explore.html','profile.html','reels.html','notifications.html','terms.html','privacy.html'].forEach(f=>{ app.get('/'+f, (req,res)=>res.sendFile(path.join(__dirname,f))); });
 const PORT=process.env.PORT||3000;
 app.listen(PORT, ()=>console.log('Running '+PORT));
