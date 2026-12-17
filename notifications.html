@@ -1,21 +1,14 @@
 <!DOCTYPE html>
-<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Notifications</title>
-<style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#f8f8f8;padding-bottom:80px}.top{padding:14px;background:white;font-weight:800;font-size:18px;border-bottom:1px solid #eee;position:sticky;top:0}.item{display:flex;gap:12px;padding:14px;background:white;border-bottom:1px solid #eee;align-items:center}.item img{width:44px;height:44px;border-radius:50%;object-fit:cover}.item p{font-size:14px;line-height:1.4}.item span{font-size:11px;color:#888}.empty{text-align:center;padding:60px 20px;background:white;margin:12px;border-radius:14px}.empty p{color:#666;line-height:1.5}.bottom{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:12px 0;border-top:1px solid #eee;font-size:22px}.bottom a{text-decoration:none}</style></head>
-<body>
-<div class="top">❤️ Notifications</div>
-<div id="list"></div>
-<div class="bottom"><a href="home.html">🏠</a><a href="explore.html">🔍</a><a href="create.html">➕</a><a href="notifications.html">❤️</a><a href="profile.html">👤</a></div>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Notifications</title>
+<style>body{margin:0;font-family:Arial;background:#fafafa} .top{padding:14px;text-align:center;font-weight:900;background:#fff;border-bottom:1px solid #dbdbdb;position:sticky;top:0} .item{background:#fff;margin:10px;border-radius:12px;padding:12px;display:flex;gap:10px;border:1px solid #eee} .item.unread{border-left:4px solid #d62976;background:#fff5f8} .nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #dbdbdb;display:flex;justify-content:space-around;padding:12px 0}.nav a{font-size:24px;text-decoration:none}</style></head>
+<body><div class="top">Notifications 🔔</div><div id="list" style="padding-bottom:80px"></div><div class="nav"><a href="home.html">🏠</a><a href="explore.html">🔍</a><a href="create.html">➕</a><a href="reels.html">🎬</a><a href="profile.html">👤</a></div>
 <script>
-const me = JSON.parse(localStorage.getItem('vibeloop_user')||'null');
-if(!me) window.location.href='login.html';
-let notifs = JSON.parse(localStorage.getItem('vibeloop_notifications')||'[]');
-const list = document.getElementById('list');
-if(notifs.length===0){
-  list.innerHTML = `<div class="empty"><div style="font-size:50px">🔔</div><h3 style="margin:10px 0">No notifications yet</h3><p>When a real person likes or comments on your post,<br>you will see it here.</p></div>`;
-} else {
-  list.innerHTML = notifs.map(n=>`<div class="item"><img src="https://via.placeholder.com/44"><div><p>${n.text}</p><span>${new Date(n.time).toLocaleString()}</span></div></div>`).join('');
-  // mark all as read - real
-  notifs = notifs.map(n=>({...n, read:true}));
-  localStorage.setItem('vibeloop_notifications', JSON.stringify(notifs));
+const API='https://connect-world-backend-production-f81c3ab2.up.railway.app';
+const user=JSON.parse(localStorage.getItem('vibeloop_user')||'null'); if(!user) location.href='login.html';
+async function load(){
+  const r=await fetch(API+'/notifications/'+user.username); const n=await r.json();
+  document.getElementById('list').innerHTML=n.length?n.map(x=>`<div class="item ${x.read?'':'unread'}"><div style="font-size:28px">${x.type==='like'?'❤️':x.type==='follow'?'👤':x.type==='comment'?'💬':'↗️'}</div><div><b>@${x.from}</b> ${x.text}<br><small style="color:#888">${new Date(x.time).toLocaleString()}</small></div></div>`).join(''):'<p style="text-align:center;color:#888;padding:40px">No notifications yet.<br>When someone likes / comments / follows you, it will appear here.</p>';
+  await fetch(API+'/notifications/'+user.username+'/read',{method:'POST'});
 }
+load();
 </script></body></html>
