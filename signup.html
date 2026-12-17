@@ -1,35 +1,38 @@
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sign Up - VibeLoop</title>
-<style>
-body{margin:0;font-family:Arial;background:#000;color:#fff;display:flex;justify-content:center;min-height:100vh}
-.box{width:100%;max-width:400px;padding:30px 20px;text-align:center}
-.logo{font-size:42px;font-weight:900;background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-input{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #333;background:#111;color:#fff;box-sizing:border-box}
-button{width:100%;padding:14px;border:none;border-radius:10px;background:#0095f6;color:#fff;font-weight:700;font-size:16px;margin-top:10px;cursor:pointer}
-a{color:#0095f6;text-decoration:none}
-</style></head>
-<body><div class="box">
-<div class="logo">VibeLoop</div><p>Sign up to see photos & stories</p>
-<input id="username" placeholder="Username">
-<input id="email" type="email" placeholder="Email">
-<input id="password" type="password" placeholder="Password">
-<button onclick="signup()">Sign Up</button>
-<p>Have account? <a href="login.html">Log In</a></p>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign Up - VibeLoop</title>
+<style>body{margin:0;font-family:Arial;background:#fafafa;padding:20px} h2{text-align:center} .logo{text-align:center;font-size:30px;font-weight:900;background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976);-webkit-background-clip:text;-webkit-text-fill-color:transparent} input,select,textarea{width:100%;padding:13px;margin:6px 0;border-radius:10px;border:1px solid #ddd;box-sizing:border-box;background:#fff} label{font-size:12px;color:#666;font-weight:700} button{width:100%;padding:14px;border:none;border-radius:10px;background:#0095f6;color:#fff;font-weight:700;font-size:16px;margin-top:10px;cursor:pointer} button:disabled{opacity:.4;cursor:not-allowed} a{color:#0095f6;text-decoration:none} .row{display:flex;gap:10px} .row>div{flex:1} .terms{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid #ddd;border-radius:10px;padding:12px;margin:10px 0} .terms input{width:18px;height:18px;margin:2px 0;flex-shrink:0} .terms span{font-size:13px;color:#333;line-height:1.5} .terms b{color:#111}</style></head>
+<body><div class="logo">VibeLoop</div><h2>Create Account</h2>
+<label>Full Name</label><input id="fullName" placeholder="e.g. Igbo Man">
+<label>Username *</label><input id="username" placeholder="e.g. igbo_man">
+<label>Email *</label><input id="email" type="email" placeholder="you@gmail.com">
+<label>Password *</label><input id="password" type="password" placeholder="Min 6 characters">
+<div class="row"><div><label>Birth Date</label><input id="birthDate" type="date"></div><div><label>Gender</label><select id="gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option><option>Prefer not to say</option></select></div></div>
+<label>Phone Number</label><input id="phone" type="tel" placeholder="+234...">
+<label>Bio</label><textarea id="bio" placeholder="Tell people about you..."></textarea>
+<label>Location</label><input id="location" placeholder="Lagos, Nigeria">
+<div class="terms">
+<input type="checkbox" id="acceptTerms" onchange="document.getElementById('btn').disabled = !this.checked">
+<span>By signing up, I confirm I am at least 13 years old and I have read and agree to the <b><a href="terms.html" target="_blank">Terms of Service</a></b> and <b><a href="privacy.html" target="_blank">Privacy Policy</a></b> of VibeLoop, including how my data is used.</span>
 </div>
+<button id="btn" onclick="signup()" disabled>Sign Up</button>
+<p style="text-align:center;font-size:12px;color:#888">You must accept Terms & Privacy Policy to create an account.<br><a href="terms.html">Terms</a> • <a href="privacy.html">Privacy Policy</a> • <a href="mailto:support@vibeloop.app">Contact Us</a></p>
+<p style="text-align:center">Already have account? <a href="login.html">Log in</a></p>
 <script>
 const API='https://connect-world-backend-production-f81c3ab2.up.railway.app';
 async function signup(){
+  if(!document.getElementById('acceptTerms').checked) return alert('Please tick to accept Terms of Service and Privacy Policy before signing up.');
   const username=document.getElementById('username').value.trim();
   const email=document.getElementById('email').value.trim();
   const password=document.getElementById('password').value;
-  if(!username||!email||!password) return alert('Fill all fields');
+  if(!username||!email||!password) return alert('Username, Email and Password are required');
+  if(password.length<6) return alert('Password must be at least 6 characters');
+  const btn=document.getElementById('btn'); btn.disabled=true; btn.innerText='Creating account...';
   try{
-    const res=await fetch(API+'/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,email,password})});
-    const data=await res.json();
-    if(!data.success) return alert(data.error||'Signup failed');
-    alert('Account created! Now login');
-    window.location.href='login.html';
-  }catch(e){ alert('Backend not reachable - check Railway Active'); }
+    const r=await fetch(API+'/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,email,password,fullName:document.getElementById('fullName').value,birthDate:document.getElementById('birthDate').value,gender:document.getElementById('gender').value,phone:document.getElementById('phone').value,bio:document.getElementById('bio').value,location:document.getElementById('location').value,acceptedTerms:true,acceptedTermsAt:Date.now()})});
+    const d=await r.json();
+    if(!d.success) throw new Error(d.error||'Signup failed');
+    localStorage.setItem('vibeloop_user', JSON.stringify({username,email}));
+    alert('Welcome to VibeLoop!'); location.href='home.html';
+  }catch(e){ alert(e.message); btn.disabled=false; btn.innerText='Sign Up'; }
 }
 </script></body></html>
