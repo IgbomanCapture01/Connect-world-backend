@@ -4,9 +4,10 @@
 body{margin:0;font-family:Arial;background:#fafafa;padding-bottom:80px}
 .top{position:sticky;top:0;background:#fff;padding:12px 16px;border-bottom:1px solid #ddd;display:flex;justify-content:space-between;align-items:center;z-index:10}
 .logo{font-size:22px;font-weight:900;background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.top a{font-size:22px;text-decoration:none;margin-left:12px}
+.top-icons{display:flex;gap:16px;align-items:center}
+.top-icons a{font-size:22px;text-decoration:none;color:#111;filter:grayscale(1) brightness(0.2)}
 .stories{display:flex;gap:12px;overflow-x:auto;padding:12px;background:#fff;border-bottom:1px solid #ddd}
-.story{text-align:center;min-width:64px;cursor:pointer}
+.story{text-align:center;min-width:64px;cursor:pointer;flex-shrink:0}
 .story .simg{width:56px;height:56px;border-radius:50%;border:3px solid #d62976;background:linear-gradient(45deg,#feda75,#d62976);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;margin:0 auto;background-size:cover;background-position:center}
 .story small{font-size:11px;display:block;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:64px}
 .card{background:#fff;margin:10px 0;border-bottom:1px solid #ddd}
@@ -16,21 +17,22 @@ body{margin:0;font-family:Arial;background:#fafafa;padding-bottom:80px}
 .card-head small{color:#888;font-size:11px}
 .followBtn{margin-left:auto;padding:6px 14px;border:none;border-radius:20px;background:#0095f6;color:#fff;font-weight:700;cursor:pointer;font-size:12px}
 .followBtn.done{background:#eee;color:#111}
+.caption-top{padding:0 12px 10px;font-size:14px;line-height:1.4}
+.caption-top b{font-size:14px}
 .card img,.card video{width:100%;max-height:500px;object-fit:cover;display:block}
 .card-body{padding:10px 12px}
-.actions{display:flex;gap:16px;font-size:22px;padding:4px 0}
-.actions span{cursor:pointer}
-.actions button{background:none;border:none;font-size:22px;cursor:pointer;padding:0}
+.actions{display:flex;gap:14px;font-size:16px;padding:2px 0;align-items:center}
+.actions button{background:none;border:none;font-size:16px;cursor:pointer;padding:0;display:flex;align-items:center;gap:4px;color:#111}
+.actions span{cursor:pointer;font-size:16px;display:flex;align-items:center;gap:4px}
 .cbox{display:flex;gap:8px;margin-top:8px}
 .cbox input{flex:1;padding:8px;border:1px solid #ddd;border-radius:20px;outline:none}
 .cbox button{padding:8px 14px;border:none;border-radius:20px;background:#0095f6;color:#fff;font-weight:700}
 .comment{font-size:13px;margin:4px 0}
-.comment b{font-size:13px}
 .nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #dbdbdb;display:flex;justify-content:space-around;padding:12px 0;z-index:20}
 .nav a{font-size:24px;text-decoration:none}
 </style></head>
 <body>
-<div class="top"><div class="logo">VibeLoop</div><div><a href="notifications.html">❤️</a><a href="create.html">✉️</a></div></div>
+<div class="top"><div class="logo">VibeLoop</div><div class="top-icons"><a href="notifications.html" title="Notifications">🔔</a><a href="create.html" title="Messages">💬</a></div></div>
 <div class="stories" id="stories"></div>
 <div id="feed"></div>
 <div class="nav"><a href="home.html">🏠</a><a href="explore.html">🔍</a><a href="create.html">➕</a><a href="reels.html">🎬</a><a href="profile.html">👤</a></div>
@@ -43,32 +45,33 @@ let usersCache={};
 async function getUserInfo(username){
   if(usersCache[username]) return usersCache[username];
   try{ const r=await fetch(API+'/user/'+username); if(r.ok){ const d=await r.json(); usersCache[username]=d; return d; } }catch(e){}
-  usersCache[username]={};
-  return {};
+  usersCache[username]={}; return {};
 }
-function avatarHtml(username, size){
+function avatarHtml(username){
   const info=usersCache[username]||{};
   const style = info.profilePic ? `style="background-image:url(${info.profilePic})"` : ``;
   const letter = info.profilePic ? '' : username[0].toUpperCase();
-  return `<div class="pav" ${style} onclick="location.href='profile.html'">${letter}</div>`;
+  return `<div class="pav" ${style}>${letter}</div>`;
 }
 function storyAvatar(username){
   const info=usersCache[username]||{};
-  const style = info.profilePic ? `style="background-image:url(${info.profilePic});border-color:#d62976"` : ``;
+  const style = info.profilePic ? `style="background-image:url(${info.profilePic})"` : ``;
   const letter = info.profilePic ? '' : username[0].toUpperCase();
   return `<div class="simg" ${style}>${letter}</div>`;
 }
 async function load(){
   const [pr,sr]=await Promise.all([fetch(API+'/posts'), fetch(API+'/stories')]);
-  const posts=await pr.json(); const stories=await sr.json();
+  const posts=await pr.json(); let stories=await sr.json();
+  // FIX STORIES: remove empty stories, keep only 1 per user (latest)
+  stories = stories.filter(s=> (s.media||s.image||'').trim()!=='');
+  const seen={};
+  stories = stories.sort((a,b)=>(b.time||0)-(a.time||0)).filter(s=>{ if(seen[s.username]) return false; seen[s.username]=true; return true; });
   const usernames=[...new Set([...posts.map(p=>p.username), ...stories.map(s=>s.username)])];
   await Promise.all(usernames.map(u=>getUserInfo(u)));
-  // STORIES
-  const myStory=stories.find(s=>s.username===user.username);
+  // STORIES - Your Story first, then 1 per user
   let storyHtml=`<div class="story" onclick="location.href='create.html'"><div class="simg">${user.username[0].toUpperCase()}</div><small>Your Story</small></div>`;
   storyHtml+=stories.filter(s=>s.username!==user.username).map(s=>`<div class="story" onclick="viewStory('${s.media||s.image||''}')">${storyAvatar(s.username)}<small>${s.username}</small></div>`).join('');
   document.getElementById('stories').innerHTML=storyHtml;
-  // FEED
   if(!posts.length){ document.getElementById('feed').innerHTML='<p style="text-align:center;color:#888;padding:40px">No posts yet<br><button onclick="location.href=\'create.html\'" style="padding:10px 20px;border:none;border-radius:20px;background:#0095f6;color:#fff;font-weight:700;margin-top:10px">Create first post</button></p>'; return; }
   document.getElementById('feed').innerHTML=posts.map(p=>{
     const m=p.image||p.media||''; const pid=p._id||p.id;
@@ -77,15 +80,14 @@ async function load(){
     const displayName=info.fullName||p.username;
     return `<div class="card">
     <div class="card-head">${avatarHtml(p.username)}<div><b>${displayName}</b><br><small>@${p.username} • ${new Date(p.time||Date.now()).toLocaleString()}</small></div><button class="followBtn" onclick="toggleFollow('${p.username}',this)">Follow</button></div>
+    <div class="caption-top"><b>${displayName}</b> ${p.caption||''}</div>
     ${m? (m.includes('.mp4')||m.includes('video')?`<video src="${m}" controls></video>`:`<img src="${m}">`):''}
     <div class="card-body">
     <div class="actions"><button onclick="likePost('${pid}',this)">${isLiked?'❤️':'🤍'} ${p.likes||0}</button><span onclick="document.getElementById('c-${pid}').focus()">💬 ${(p.comments||[]).length}</span><span onclick="sharePost('${pid}',this)">↗️ ${p.shares||0}</span><span onclick="savePost('${pid}')">🔖</span></div>
-    <div style="font-size:14px"><b>${displayName}</b> ${p.caption||''}</div>
     <div id="comments-${pid}">${(p.comments||[]).slice(-3).map(c=>`<div class="comment"><b>${c.username}</b> ${c.text}</div>`).join('')}</div>
     <div class="cbox"><input id="c-${pid}" placeholder="Add a comment..."><button onclick="addComment('${pid}')">Post</button></div>
     </div></div>`;
   }).join('');
-  // Check follow status
   posts.forEach(async p=>{
     if(p.username===user.username) return;
     try{ const r=await fetch(API+'/is-following/'+user.username+'/'+p.username); const d=await r.json(); if(d.isFollowing){ document.querySelectorAll('.followBtn').forEach(b=>{ if(b.getAttribute('onclick')?.includes("'"+p.username+"'")){ b.innerText='Following ✓'; b.classList.add('done'); } }); } }catch(e){}
@@ -94,8 +96,7 @@ async function load(){
 function viewStory(media){ if(!media) return; const w=window.open('','_blank'); w.document.write(`<img src="${media}" style="width:100%">`); }
 async function likePost(id, btn){
   const r=await fetch(API+'/posts/'+id+'/like',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.username})});
-  const d=await r.json();
-  const liked=(d.likedBy||[]).includes(user.username);
+  const d=await r.json(); const liked=(d.likedBy||[]).includes(user.username);
   btn.innerHTML=(liked?'❤️':'🤍')+' '+(d.likes||0);
 }
 async function addComment(id){
@@ -104,15 +105,10 @@ async function addComment(id){
   const d=await r.json(); inp.value='';
   document.getElementById('comments-'+id).innerHTML=(d.comments||[]).slice(-3).map(c=>`<div class="comment"><b>${c.username}</b> ${c.text}</div>`).join('');
 }
-async function sharePost(id, el){
-  await fetch(API+'/posts/'+id+'/share',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.username})});
-  load();
-}
+async function sharePost(id, el){ await fetch(API+'/posts/'+id+'/share',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.username})}); load(); }
 async function toggleFollow(name, btn){
   const r=await fetch(API+'/follow',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({follower:user.username,following:name})});
-  const d=await r.json();
-  btn.innerText=d.isFollowing?'Following ✓':'Follow';
-  btn.classList.toggle('done', d.isFollowing);
+  const d=await r.json(); btn.innerText=d.isFollowing?'Following ✓':'Follow'; btn.classList.toggle('done', d.isFollowing);
 }
 async function savePost(id){
   const r=await fetch(API+'/posts'); const posts=await r.json();
