@@ -1,35 +1,14 @@
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Explore - VibeLoop</title>
-<style>
-body{margin:0;font-family:Arial;background:#000;color:#fff}
-.top{padding:12px;text-align:center;font-weight:900;font-size:22px;border-bottom:1px solid #222;position:sticky;top:0;background:#000}
-.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;padding:2px}
-.grid img,.grid video{width:100%;aspect-ratio:1/1;object-fit:cover;background:#111}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#000;border-top:1px solid #222;display:flex;justify-content:space-around;padding:12px 0}
-.nav a{color:#fff;text-decoration:none;font-size:22px}
-.empty{padding:40px;text-align:center;color:#888}
-</style></head>
-<body>
-<div class="top">Explore 🔍</div>
-<div id="grid" class="grid"></div>
-<div id="empty" class="empty">No posts yet — be first to post!</div>
-<div style="height:60px"></div>
-<div class="nav"><a href="home.html">🏠</a><a href="explore.html">🔍</a><a href="create.html">➕</a><a href="profile.html">👤</a></div>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Explore</title>
+<style>body{margin:0;font-family:Arial;background:#fafafa} .top{padding:14px;text-align:center;font-weight:900;background:#fff;border-bottom:1px solid #ddd} .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;padding:2px} .grid img,.grid video{width:100%;aspect-ratio:1;object-fit:cover;background:#000;cursor:pointer} .nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #dbdbdb;display:flex;justify-content:space-around;padding:12px 0}.nav a{font-size:24px;text-decoration:none} .search{margin:10px} .search input{width:100%;padding:12px;border-radius:10px;border:1px solid #ddd;box-sizing:border-box}</style></head>
+<body><div class="top">Explore 🔍</div><div class="search"><input id="q" placeholder="Search username or caption..." oninput="filter()"></div><div class="grid" id="grid"></div><div style="height:70px"></div><div class="nav"><a href="home.html">🏠</a><a href="explore.html">🔍</a><a href="create.html">➕</a><a href="reels.html">🎬</a><a href="profile.html">👤</a></div>
 <script>
 const API='https://connect-world-backend-production-f81c3ab2.up.railway.app';
-async function load(){
-  try{
-    const res=await fetch(API+'/posts'); const posts=await res.json();
-    const grid=document.getElementById('grid');
-    if(!posts.length) return;
-    document.getElementById('empty').style.display='none';
-    grid.innerHTML=posts.map(p=>{
-      if(p.media && p.media.includes('.mp4')) return `<video src="${p.media}" muted></video>`;
-      if(p.media) return `<img src="${p.media}">`;
-      return '';
-    }).join('');
-  }catch(e){ document.getElementById('empty').innerText='Backend not reachable - check Railway'; }
-}
+const user=JSON.parse(localStorage.getItem('vibeloop_user')||'null'); if(!user) location.href='login.html';
+let all=[];
+function getMedia(p){ return p.image || p.media || ''; }
+async function load(){ const r=await fetch(API+'/posts'); all=await r.json(); render(all); }
+function render(list){ document.getElementById('grid').innerHTML=list.map(p=>{ const m=getMedia(p); return m.includes('.mp4')?`<video src="${m}" onclick="location.href='home.html'"></video>`:`<img src="${m}" onclick="location.href='home.html'">` }).join('') || '<p style="text-align:center;color:#888;grid-column:1/4">No posts yet</p>'; }
+function filter(){ const q=document.getElementById('q').value.toLowerCase(); render(all.filter(p=>(p.username||'').toLowerCase().includes(q) || (p.caption||'').toLowerCase().includes(q))); }
 load();
 </script></body></html>
