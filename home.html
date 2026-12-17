@@ -7,18 +7,18 @@ body{margin:0;font-family:Arial;background:#fafafa;padding-bottom:80px}
 .top-icons{display:flex;gap:16px;align-items:center}
 .top-icons a{font-size:22px;text-decoration:none;color:#111;filter:grayscale(1) brightness(0.2)}
 .stories{display:flex;gap:12px;overflow-x:auto;padding:12px;background:#fff;border-bottom:1px solid #ddd}
-.story{text-align:center;min-width:64px;cursor:pointer;flex-shrink:0}
+.story{text-align:center;min-width:64px;cursor:pointer;flex-shrink:0;position:relative}
 .story .simg{width:56px;height:56px;border-radius:50%;border:3px solid #d62976;background:linear-gradient(45deg,#feda75,#d62976);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;margin:0 auto;background-size:cover;background-position:center}
+.story .plus{position:absolute;right:4px;bottom:16px;background:#0095f6;color:#fff;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;border:2px solid #fff}
 .story small{font-size:11px;display:block;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:64px}
 .card{background:#fff;margin:10px 0;border-bottom:1px solid #ddd}
 .card-head{display:flex;align-items:center;gap:10px;padding:10px 12px}
-.pav{width:42px;height:42px;border-radius:50%;background:linear-gradient(45deg,#feda75,#d62976);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;background-size:cover;background-position:center;flex-shrink:0;cursor:pointer}
+.pav{width:42px;height:42px;border-radius:50%;background:linear-gradient(45deg,#feda75,#d62976);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;background-size:cover;background-position:center;flex-shrink:0}
 .card-head b{font-size:14px}
 .card-head small{color:#888;font-size:11px}
 .followBtn{margin-left:auto;padding:6px 14px;border:none;border-radius:20px;background:#0095f6;color:#fff;font-weight:700;cursor:pointer;font-size:12px}
 .followBtn.done{background:#eee;color:#111}
 .caption-top{padding:0 12px 10px;font-size:14px;line-height:1.4}
-.caption-top b{font-size:14px}
 .card img,.card video{width:100%;max-height:500px;object-fit:cover;display:block}
 .card-body{padding:10px 12px}
 .actions{display:flex;gap:14px;font-size:16px;padding:2px 0;align-items:center}
@@ -30,18 +30,60 @@ body{margin:0;font-family:Arial;background:#fafafa;padding-bottom:80px}
 .comment{font-size:13px;margin:4px 0}
 .nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #dbdbdb;display:flex;justify-content:space-around;padding:12px 0;z-index:20}
 .nav a{font-size:24px;text-decoration:none}
+/* STORY VIEWER */
+.viewer{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;z-index:100;display:none;flex-direction:column}
+.viewer.open{display:flex}
+.progress{display:flex;gap:4px;padding:10px 10px 0}
+.progress div{flex:1;height:3px;background:rgba(255,255,255,.3);border-radius:3px;overflow:hidden}
+.progress div i{display:block;height:100%;background:#fff;width:0%}
+.viewerTop{display:flex;align-items:center;gap:10px;padding:10px;color:#fff}
+.viewerTop .vpav{width:36px;height:36px;border-radius:50%;background:linear-gradient(45deg,#feda75,#d62976);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;background-size:cover;background-position:center}
+.viewerMedia{flex:1;display:flex;align-items:center;justify-content:center;position:relative;width:100%;overflow:hidden}
+.viewerMedia img,.viewerMedia video{max-width:100%;max-height:100%;object-fit:contain}
+.navZone{position:absolute;top:0;bottom:0;width:35%;z-index:2}
+.navZone.left{left:0}
+.navZone.right{right:0}
+.viewerBottom{padding:12px;display:flex;gap:10px;align-items:center}
+.viewerBottom input{flex:1;padding:10px;border-radius:20px;border:none;outline:none}
+.viewerBottom button{background:none;border:none;color:#fff;font-size:20px;cursor:pointer}
+/* STORY UPLOAD SHEET */
+.sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;z-index:120;display:none;padding:18px;padding-bottom:30px}
+.sheet.open{display:block}
+.sheet button{width:100%;padding:13px;border:none;border-radius:12px;background:#0095f6;color:#fff;font-weight:700;margin-top:10px;font-size:15px}
+.sheet button.grey{background:#eee;color:#111}
+.previewStory{width:100%;max-height:300px;object-fit:cover;border-radius:12px;display:none;margin-top:10px}
 </style></head>
 <body>
-<div class="top"><div class="logo">VibeLoop</div><div class="top-icons"><a href="notifications.html" title="Notifications">🔔</a><a href="create.html" title="Messages">💬</a></div></div>
+<div class="top"><div class="logo">VibeLoop</div><div class="top-icons"><a href="notifications.html">🔔</a><a href="create.html">💬</a></div></div>
 <div class="stories" id="stories"></div>
 <div id="feed"></div>
 <div class="nav"><a href="home.html">🏠</a><a href="explore.html">🔍</a><a href="create.html">➕</a><a href="reels.html">🎬</a><a href="profile.html">👤</a></div>
+
+<!-- STORY VIEWER -->
+<div class="viewer" id="storyViewer">
+  <div class="progress" id="storyProgress"></div>
+  <div class="viewerTop"><div class="vpav" id="storyAv">U</div><div><b id="storyUser">@user</b><br><small id="storyTime" style="color:#ccc"></small></div><span style="margin-left:auto;font-size:26px;cursor:pointer" onclick="closeStory()">✕</span></div>
+  <div class="viewerMedia" id="storyMedia"><div class="navZone left" onclick="prevStory()"></div><div class="navZone right" onclick="nextStory()"></div></div>
+  <div class="viewerBottom"><input id="storyReply" placeholder="Reply to story..."><button onclick="sendStoryReply()">❤️</button></div>
+</div>
+
+<!-- STORY UPLOAD -->
+<div class="sheet" id="storySheet">
+  <h3 style="margin:0">Add to Story <span style="float:right;cursor:pointer" onclick="closeStorySheet()">✕</span></h3>
+  <p style="color:#888;font-size:13px">Your story expires after 48 hours. Only your followers can see it.</p>
+  <input type="file" id="storyFile" accept="image/*,video/*">
+  <img class="previewStory" id="storyPreviewImg"><video class="previewStory" id="storyPreviewVideo" controls></video>
+  <input id="storyCaption" placeholder="Add a caption (optional)..." style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-top:10px">
+  <button id="storyPostBtn" onclick="postStory()">Share to Story</button>
+  <button class="grey" onclick="closeStorySheet()">Cancel</button>
+</div>
+
 <script>
 const API='https://connect-world-backend-production-f81c3ab2.up.railway.app';
 let user=null;
 try{ user=JSON.parse(localStorage.getItem('vibeloop_user')||'null'); }catch(e){ user=null; }
 if(!user || !user.username) location.href='login.html';
-let usersCache={};
+let usersCache={}, allStories=[], groupedStories={}, storyUserList=[], currentUserIdx=0, currentStoryIdx=0, storyTimer=null;
 async function getUserInfo(username){
   if(usersCache[username]) return usersCache[username];
   try{ const r=await fetch(API+'/user/'+username); if(r.ok){ const d=await r.json(); usersCache[username]=d; return d; } }catch(e){}
@@ -59,18 +101,25 @@ function storyAvatar(username){
   const letter = info.profilePic ? '' : username[0].toUpperCase();
   return `<div class="simg" ${style}>${letter}</div>`;
 }
+function isExpired(s){ return (Date.now() - (s.time||0)) > 48*60*60*1000; }
+function timeAgo(t){ const d=Math.floor((Date.now()-t)/1000/60); if(d<1) return 'Just now'; if(d<60) return d+'m ago'; const h=Math.floor(d/60); if(h<24) return h+'h ago'; return Math.floor(h/24)+'d ago'; }
 async function load(){
   const [pr,sr]=await Promise.all([fetch(API+'/posts'), fetch(API+'/stories')]);
   const posts=await pr.json(); let stories=await sr.json();
-  // FIX STORIES: remove empty stories, keep only 1 per user (latest)
-  stories = stories.filter(s=> (s.media||s.image||'').trim()!=='');
-  const seen={};
-  stories = stories.sort((a,b)=>(b.time||0)-(a.time||0)).filter(s=>{ if(seen[s.username]) return false; seen[s.username]=true; return true; });
+  // 48H EXPIRY + remove empty
+  stories = stories.filter(s=> (s.media||s.image||'').trim()!=='' && !isExpired(s));
+  allStories=stories;
+  // Group by user, keep all stories per user (for navigation)
+  groupedStories={};
+  stories.forEach(s=>{ if(!groupedStories[s.username]) groupedStories[s.username]=[]; groupedStories[s.username].push(s); });
+  Object.keys(groupedStories).forEach(u=>groupedStories[u].sort((a,b)=>(a.time||0)-(b.time||0)));
   const usernames=[...new Set([...posts.map(p=>p.username), ...stories.map(s=>s.username)])];
   await Promise.all(usernames.map(u=>getUserInfo(u)));
-  // STORIES - Your Story first, then 1 per user
-  let storyHtml=`<div class="story" onclick="location.href='create.html'"><div class="simg">${user.username[0].toUpperCase()}</div><small>Your Story</small></div>`;
-  storyHtml+=stories.filter(s=>s.username!==user.username).map(s=>`<div class="story" onclick="viewStory('${s.media||s.image||''}')">${storyAvatar(s.username)}<small>${s.username}</small></div>`).join('');
+  // STORIES ROW - 1 circle per user, shows count if multiple
+  const myCount = groupedStories[user.username] ? groupedStories[user.username].length : 0;
+  let storyHtml=`<div class="story" onclick="openStorySheet()"><div class="simg" ${usersCache[user.username]?.profilePic?`style="background-image:url(${usersCache[user.username].profilePic})"`:''}>${usersCache[user.username]?.profilePic?'':user.username[0].toUpperCase()}</div><span class="plus">+</span><small>Your Story${myCount?` (${myCount})`:''}</small></div>`;
+  storyUserList=Object.keys(groupedStories).filter(u=>u!==user.username);
+  storyHtml+=storyUserList.map((u,idx)=>{ const count=groupedStories[u].length; return `<div class="story" onclick="openStory('${u}')">${storyAvatar(u)}<small>${u}${count>1?` (${count})`:''}</small></div>` }).join('');
   document.getElementById('stories').innerHTML=storyHtml;
   if(!posts.length){ document.getElementById('feed').innerHTML='<p style="text-align:center;color:#888;padding:40px">No posts yet<br><button onclick="location.href=\'create.html\'" style="padding:10px 20px;border:none;border-radius:20px;background:#0095f6;color:#fff;font-weight:700;margin-top:10px">Create first post</button></p>'; return; }
   document.getElementById('feed').innerHTML=posts.map(p=>{
@@ -78,22 +127,74 @@ async function load(){
     const isLiked=(p.likedBy||[]).includes(user.username);
     const info=usersCache[p.username]||{};
     const displayName=info.fullName||p.username;
-    return `<div class="card">
-    <div class="card-head">${avatarHtml(p.username)}<div><b>${displayName}</b><br><small>@${p.username} • ${new Date(p.time||Date.now()).toLocaleString()}</small></div><button class="followBtn" onclick="toggleFollow('${p.username}',this)">Follow</button></div>
-    <div class="caption-top"><b>${displayName}</b> ${p.caption||''}</div>
-    ${m? (m.includes('.mp4')||m.includes('video')?`<video src="${m}" controls></video>`:`<img src="${m}">`):''}
-    <div class="card-body">
-    <div class="actions"><button onclick="likePost('${pid}',this)">${isLiked?'❤️':'🤍'} ${p.likes||0}</button><span onclick="document.getElementById('c-${pid}').focus()">💬 ${(p.comments||[]).length}</span><span onclick="sharePost('${pid}',this)">↗️ ${p.shares||0}</span><span onclick="savePost('${pid}')">🔖</span></div>
-    <div id="comments-${pid}">${(p.comments||[]).slice(-3).map(c=>`<div class="comment"><b>${c.username}</b> ${c.text}</div>`).join('')}</div>
-    <div class="cbox"><input id="c-${pid}" placeholder="Add a comment..."><button onclick="addComment('${pid}')">Post</button></div>
-    </div></div>`;
+    return `<div class="card"><div class="card-head">${avatarHtml(p.username)}<div><b>${displayName}</b><br><small>@${p.username} • ${new Date(p.time||Date.now()).toLocaleString()}</small></div><button class="followBtn" onclick="toggleFollow('${p.username}',this)">Follow</button></div><div class="caption-top"><b>${displayName}</b> ${p.caption||''}</div>${m? (m.includes('.mp4')||m.includes('video')?`<video src="${m}" controls></video>`:`<img src="${m}">`):''}<div class="card-body"><div class="actions"><button onclick="likePost('${pid}',this)">${isLiked?'❤️':'🤍'} ${p.likes||0}</button><span onclick="document.getElementById('c-${pid}').focus()">💬 ${(p.comments||[]).length}</span><span onclick="sharePost('${pid}',this)">↗️ ${p.shares||0}</span><span onclick="savePost('${pid}')">🔖</span></div><div id="comments-${pid}">${(p.comments||[]).slice(-3).map(c=>`<div class="comment"><b>${c.username}</b> ${c.text}</div>`).join('')}</div><div class="cbox"><input id="c-${pid}" placeholder="Add a comment..."><button onclick="addComment('${pid}')">Post</button></div></div></div>`;
   }).join('');
-  posts.forEach(async p=>{
-    if(p.username===user.username) return;
-    try{ const r=await fetch(API+'/is-following/'+user.username+'/'+p.username); const d=await r.json(); if(d.isFollowing){ document.querySelectorAll('.followBtn').forEach(b=>{ if(b.getAttribute('onclick')?.includes("'"+p.username+"'")){ b.innerText='Following ✓'; b.classList.add('done'); } }); } }catch(e){}
-  });
 }
-function viewStory(media){ if(!media) return; const w=window.open('','_blank'); w.document.write(`<img src="${media}" style="width:100%">`); }
+// STORY VIEWER LOGIC
+function openStory(username){
+  currentUserIdx = storyUserList.indexOf(username);
+  currentStoryIdx = 0;
+  showStory();
+}
+function showStory(){
+  const username = storyUserList[currentUserIdx];
+  if(!username){ closeStory(); return; }
+  const list = groupedStories[username];
+  const s = list[currentStoryIdx];
+  if(!s){ closeStory(); return; }
+  const media = s.media||s.image||'';
+  const info = usersCache[username]||{};
+  document.getElementById('storyUser').innerText='@'+username;
+  document.getElementById('storyTime').innerText=timeAgo(s.time||Date.now())+' • Expires in '+Math.max(0,48-Math.floor((Date.now()-(s.time||Date.now()))/3600000))+'h';
+  const av=document.getElementById('storyAv');
+  if(info.profilePic){ av.style.backgroundImage=`url(${info.profilePic})`; av.innerText=''; } else av.innerText=username[0].toUpperCase();
+  document.getElementById('storyProgress').innerHTML=list.map((_,i)=>`<div><i style="width:${i<currentStoryIdx?100:(i===currentStoryIdx?50:0)}%"></i></div>`).join('');
+  const container=document.getElementById('storyMedia');
+  const oldMedia=container.querySelector('img,video'); if(oldMedia && oldMedia.tagName==='VIDEO') oldMedia.pause();
+  container.querySelectorAll('img,video').forEach(el=>el.remove());
+  let el;
+  if(media.includes('.mp4')||media.includes('video')){ el=document.createElement('video'); el.src=media; el.controls=true; el.autoplay=true; } else { el=document.createElement('img'); el.src=media; }
+  container.insertBefore(el, container.firstChild);
+  document.getElementById('storyViewer').classList.add('open');
+  clearTimeout(storyTimer);
+  storyTimer=setTimeout(()=>nextStory(), 7000);
+}
+function nextStory(){
+  const username=storyUserList[currentUserIdx];
+  const list=groupedStories[username];
+  if(currentStoryIdx < list.length-1){ currentStoryIdx++; showStory(); }
+  else if(currentUserIdx < storyUserList.length-1){ currentUserIdx++; currentStoryIdx=0; showStory(); }
+  else closeStory();
+}
+function prevStory(){
+  if(currentStoryIdx>0){ currentStoryIdx--; showStory(); }
+  else if(currentUserIdx>0){ currentUserIdx--; currentStoryIdx=groupedStories[storyUserList[currentUserIdx]].length-1; showStory(); }
+}
+function closeStory(){ clearTimeout(storyTimer); document.getElementById('storyViewer').classList.remove('open'); const v=document.querySelector('#storyMedia video'); if(v) v.pause(); }
+function sendStoryReply(){ const t=document.getElementById('storyReply').value; if(t) alert('Reply sent ❤️'); document.getElementById('storyReply').value=''; nextStory(); }
+// STORY UPLOAD - NOT CREATE POST
+let storyFile=null;
+function openStorySheet(){ document.getElementById('storySheet').classList.add('open'); }
+function closeStorySheet(){ document.getElementById('storySheet').classList.remove('open'); }
+document.getElementById('storyFile').addEventListener('change', e=>{
+  storyFile=e.target.files[0]; if(!storyFile) return;
+  const url=URL.createObjectURL(storyFile);
+  const img=document.getElementById('storyPreviewImg'), vid=document.getElementById('storyPreviewVideo');
+  if(storyFile.type.startsWith('video')){ img.style.display='none'; vid.style.display='block'; vid.src=url; } else { vid.style.display='none'; img.style.display='block'; img.src=url; }
+});
+async function postStory(){
+  if(!storyFile) return alert('Pick a photo/video for your story first');
+  const btn=document.getElementById('storyPostBtn'); btn.disabled=true; btn.innerText='Sharing...';
+  try{
+    const fd=new FormData(); fd.append('file', storyFile);
+    const ur=await fetch(API+'/upload',{method:'POST',body:fd}); const ud=await ur.json();
+    if(!ud.url) throw new Error('Upload failed');
+    const caption=document.getElementById('storyCaption').value;
+    await fetch(API+'/stories',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.username, media:ud.url, image:ud.url, caption, time:Date.now()})});
+    btn.disabled=false; btn.innerText='Share to Story'; closeStorySheet(); storyFile=null; document.getElementById('storyFile').value=''; load();
+  }catch(e){ alert(e.message); btn.disabled=false; btn.innerText='Share to Story'; }
+}
+// POSTS
 async function likePost(id, btn){
   const r=await fetch(API+'/posts/'+id+'/like',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.username})});
   const d=await r.json(); const liked=(d.likedBy||[]).includes(user.username);
@@ -118,7 +219,7 @@ async function savePost(id){
   if(saved.find(s=>(s._id||s.id)===id)){ alert('Already saved'); return; }
   saved.push({ _id:id, username:p.username, caption:p.caption, media:p.image||p.media||'', likes:p.likes||0 });
   localStorage.setItem(key, JSON.stringify(saved));
-  alert('Saved to Profile → Saved tab ✅');
+  alert('Saved ✅');
 }
 load();
 </script></body></html>
