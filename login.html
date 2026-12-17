@@ -1,92 +1,33 @@
 <!DOCTYPE html>
-<html>
-<head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VibeLoop - Login</title>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Login - VibeLoop</title>
 <style>
-  *{margin:0;padding:0;box-sizing:border-box}
-  body{
-    min-height:100vh;font-family:Arial, sans-serif;
-    background:#F2F2F2;display:flex;justify-content:center;
-  }
-  .phone{
-    width:100%;max-width:420px;background:white;
-    min-height:100vh;padding:28px 22px 20px 22px;
-    display:flex;flex-direction:column;
-  }
-  .logo{
-    text-align:center;font-size:44px;font-weight:900;
-    color:#5B21B6;letter-spacing:-1px;margin-top:12px;
-  }
-  h1{text-align:center;font-size:32px;margin-top:28px;color:#111}
-  .sub{text-align:center;font-size:15px;color:#333;margin-top:8px}
-  .field{
-    display:flex;align-items:center;gap:10px;
-    border:1.5px solid #E5E7EB;border-radius:12px;
-    padding:14px;margin-top:16px;
-  }
-  .field span{font-size:20px;background:#F3F4F6;padding:6px;border-radius:8px}
-  .field input{
-    border:none;outline:none;flex:1;font-size:16px;
-  }
-  .eye{font-size:20px;color:#9CA3AF;cursor:pointer;background:none !important;padding:0 !important}
-  .continue{
-    width:100%;margin-top:22px;padding:15px;
-    background:#4F21D8;color:white;border:none;border-radius:12px;
-    font-size:18px;font-weight:800;
-  }
-  .or{
-    display:flex;align-items:center;gap:12px;
-    color:#666;font-size:14px;margin:20px 0;
-  }
-  .or:before,.or:after{content:"";flex:1;height:1px;background:#E5E7EB}
-  .social{
-    display:flex;align-items:center;justify-content:center;gap:12px;
-    width:100%;padding:13px;border:1.5px solid #E5E7EB;
-    border-radius:12px;background:white;font-size:16px;
-    font-weight:600;margin-bottom:12px;
-  }
-  .social img{width:24px;height:24px}
-  .bottom{text-align:center;margin-top:22px;font-size:14px;color:#333;line-height:1.6}
-  .bottom a{color:#4F21D8;font-weight:900;font-size:18px}
-  #msg{text-align:center;margin-top:10px;font-size:14px;color:#4F21D8;min-height:18px}
-</style>
-</head>
-<body>
-<div class="phone">
-  <div class="logo">VibeLoop</div>
-  <h1>Welcome back</h1>
-  <p class="sub">Log in to continue to VibeLoop</p>
-
-  <div class="field"><span>✉️</span><input id="email" type="email" placeholder="Email"></div>
-  <div class="field"><span>🔒</span><input id="password" type="password" placeholder="Password"><span class="eye" onclick="togglePass()">👁️</span></div>
-
-  <button class="continue" onclick="doLogin()">Continue</button>
-  <p id="msg"></p>
-
-  <div class="or">or continue with</div>
-
-  <button class="social" onclick="alert('Google Login coming soon')"><img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg"> Continue with Google</button>
-  <button class="social" onclick="alert('Apple Login coming soon')"><img src="https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg"> Continue with Apple</button>
-
-  <div class="bottom">Don't have account?<br><a href="signup.html">Sign up</a></div>
+body{margin:0;font-family:Arial;background:#000;color:#fff;display:flex;justify-content:center;min-height:100vh}
+.box{width:100%;max-width:400px;padding:30px 20px;text-align:center}
+.logo{font-size:42px;font-weight:900;background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+input{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #333;background:#111;color:#fff;box-sizing:border-box}
+button{width:100%;padding:14px;border:none;border-radius:10px;background:#0095f6;color:#fff;font-weight:700;font-size:16px;margin-top:10px;cursor:pointer}
+a{color:#0095f6;text-decoration:none}
+</style></head>
+<body><div class="box">
+<div class="logo">VibeLoop</div><p>Login to see photos & stories</p>
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Log In</button>
+<p>Don't have account? <a href="signup.html">Sign Up</a></p>
 </div>
-
 <script>
-  function togglePass(){
-    var p = document.getElementById('password');
-    p.type = p.type === 'password' ? 'text' : 'password';
-  }
-  function doLogin(){
-    var email = document.getElementById('email').value;
-    var pass = document.getElementById('password').value;
-    if(!email || !pass){
-      document.getElementById('msg').innerText = "Please enter Email and Password";
-      return;
-    }
-    document.getElementById('msg').innerText = "Welcome back! Going to Home...";
-    setTimeout(function(){ window.location.href = "home.html"; }, 1000);
-  }
-</script>
-</body>
-</html>
+const API='https://connect-world-backend-production-f81c3ab2.up.railway.app';
+async function login(){
+  const email=document.getElementById('email').value.trim();
+  const password=document.getElementById('password').value;
+  if(!email||!password) return alert('Fill email + password');
+  try{
+    const res=await fetch(API+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});
+    const data=await res.json();
+    if(!data.success) return alert(data.error||'Login failed');
+    localStorage.setItem('vibeloop_user',JSON.stringify(data.user));
+    window.location.href='home.html';
+  }catch(e){ alert('Backend not reachable - check Railway Active'); }
+}
+</script></body></html>
