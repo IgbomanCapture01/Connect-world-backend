@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Friends - VibeLoop</title>
+<style>
+body{margin:0;font-family:Arial;background:#000;color:#fff;padding-bottom:80px}
+.top{padding:14px;text-align:center;font-size:20px;font-weight:800;border-bottom:1px solid #222;position:sticky;top:0;background:#000;z-index:10}
+.tabs{display:flex;gap:8px;padding:12px;overflow-x:auto}
+.tabs button{padding:8px 16px;border:none;border-radius:20px;background:#222;color:#fff;white-space:nowrap;cursor:pointer}
+.tabs button.active{background:#fff;color:#000;font-weight:700}
+.search{margin:0 12px 12px;background:#222;border-radius:20px;padding:10px 14px;display:flex;gap:8px}
+.search input{flex:1;background:transparent;border:none;outline:none;color:#fff;font-size:15px}
+.userRow{display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1px solid #111}
+.uav{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#feda75,#d62976);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;background-size:cover;background-position:center;flex-shrink:0}
+.userRow b{font-size:15px}
+.userRow small{color:#aaa;font-size:12px}
+.addBtn{margin-left:auto;padding:8px 18px;border:none;border-radius:20px;background:#fe2c55;color:#fff;font-weight:700;cursor:pointer;white-space:nowrap}
+.addBtn.done{background:#222;color:#fff}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#000;display:flex;justify-content:space-around;align-items:center;padding:8px 2px 12px;z-index:20}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:#fff;font-size:20px;flex:1}
+.nav-item small{font-size:10px;font-weight:600}
+.nav-center{width:48px;height:34px;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:#000;text-decoration:none;box-shadow:-3px 0 0 #25f4ee,3px 0 0 #fe2c55;flex-shrink:0;margin:0 4px}
+</style></head>
+<body>
+<div class="top">Friends</div>
+<div class="tabs"><button class="active" onclick="filterUsers('all',this)">All</button><button onclick="filterUsers('following',this)">Following</button><button onclick="filterUsers('suggested',this)">Suggested</button></div>
+<div class="search">🔍 <input id="searchInput" placeholder="Search friends..." oninput="renderUsers()"></div>
+<div id="usersList"></div>
+<div class="nav"><a href="home.html" class="nav-item"><span>⌂</span><small>Home</small></a><a href="explore.html" class="nav-item"><span>🔍</span><small>Explore</small></a><a href="friends.html" class="nav-item"><span>👥</span><small>Friends</small></a><a href="create.html" class="nav-center"><span>+</span></a><a href="messages.html" class="nav-item"><span>💬</span><small>Inbox</small></a><a href="profile.html" class="nav-item"><span>👤</span><small>Profile</small></a></div>
+<script>
+const API='https://connect-world-backend-production-f81c3ab2.up.railway.app';
+let user=JSON.parse(localStorage.getItem('vibeloop_user')||'null'); if(!user) location.href='login.html';
+let allUsers=[], filter='all';
+async function load(){
+  try{ const r=await fetch(API+'/users'); allUsers=await r.json(); }catch(e){ allUsers=[]; }
+  // Fallback: get users from posts if /users empty
+  if(!allUsers.length){ try{ const pr=await fetch(API+'/posts'); const posts=await pr.json(); const names=[...new Set(posts.map(p=>p.username))]; for(let n of names){ if(n===user.username) continue; try{ const ur=await fetch(API+'/user/'+n); if(ur.ok) allUsers.push(await ur.json()); }catch(e){} } }catch(e){} }
+  renderUsers();
+}
+function renderUsers(){
+  const q=(document.getElementById('searchInput').value||'').toLowerCase();
+  let list=allUsers.filter(u=>u.username!==user.username && ((u.username||'').toLowerCase().includes(q)||(u.fullName||'').toLowerCase().includes(q)));
+  if(filter==='following') list=list.filter(u=>(user.following||[]).includes(u.username));
+  if(!list.length){ document.getElementById('usersList').innerHTML='<p style="text-align:center;color:#888;padding:40px">No friends yet<br>Invite friends to join VibeLoop</p>'; return; }
+  document.getElementById('usersList').innerHTML=list.map(u=>`<div class="userRow"><div class="uav" style="${u.profilePic?`background-image:url(${u.profilePic})`:''}">${u.profilePic?'':u.username[0].toUpperCase()}</div><div><b>${u.fullName||u.username}</b><br><small>@${u.username} • ${(u.followers||[]).length} followers</small></div><button class="addBtn" id="btn-${u.username}" onclick="toggleFriend('${u.username}',this)">Add Friend</button></div>`).join('');
+  list.forEach(async u=>{ try{ const r=await fetch(API+'/is-following/'+user.username+'/'+u.username); const d=await r.json(); if(d.isFollowing){ const b=document.getElementById('btn-'+u.username); if(b){ b.innerText='Friends ✓'; b.classList.add('done'); } } }catch(e){} });
+}
+function filterUsers(f,btn){ filter=f; document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderUsers(); }
+async function toggleFriend(name,btn){ const r=await fetch(API+'/follow',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({follower:user.username,following:name})}); const d=await r.json(); btn.innerText=d.isFollowing?'Friends ✓':'Add Friend'; btn.classList.toggle('done',d.isFollowing); }
+load();
+</script></body></html>
