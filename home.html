@@ -1,103 +1,77 @@
 <!DOCTYPE html>
-<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>VibeLoop - Home</title>
-<style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#f8f8f8;padding-bottom:80px}.top{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:white;position:sticky;top:0;z-index:10;border-bottom:1px solid #eee}.logo{font-weight:800;font-size:22px;color:#4F21D8}.top-icons{display:flex;gap:16px;font-size:22px}.stories{display:flex;gap:12px;overflow-x:auto;padding:12px;background:white;border-bottom:1px solid #eee}.story{flex:0 0 68px;text-align:center;cursor:pointer}.story img{width:60px;height:60px;border-radius:50%;object-fit:cover;border:3px solid #4F21D8}.story p{font-size:11px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.story-add{flex:0 0 68px;text-align:center;cursor:pointer}.story-add div{width:60px;height:60px;border-radius:50%;background:#f0eaff;display:flex;align-items:center;justify-content:center;font-size:28px;color:#4F21D8;border:3px dashed #4F21D8;margin:0 auto}.story-add p{font-size:11px;margin-top:4px}.post{background:white;margin:10px 0;border-bottom:1px solid #eee}.post-head{display:flex;align-items:center;gap:10px;padding:12px}.post-head img{width:38px;height:38px;border-radius:50%;object-fit:cover}.post-head b{font-size:14px}.post-head span{font-size:12px;color:#888}.post img.main{width:100%;max-height:420px;object-fit:cover}.post video.main{width:100%;max-height:420px}.post-actions{display:flex;gap:18px;padding:12px;font-size:20px}.post-actions button{background:none;border:none;font-size:20px;cursor:pointer}.post-actions span{font-size:13px;margin-left:4px}.caption{padding:0 12px 12px;font-size:14px}.comments{padding:0 12px 12px}.comment{font-size:13px;margin-bottom:6px}.add-comment{display:flex;gap:6px;padding:0 12px 14px}.add-comment input{flex:1;padding:9px 12px;border:1px solid #ddd;border-radius:20px;outline:none}.add-comment button{background:#4F21D8;color:white;border:none;padding:9px 14px;border-radius:20px;font-weight:700}.empty{text-align:center;padding:50px 20px;background:white;margin:12px;border-radius:14px}.bottom{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:12px 0;border-top:1px solid #eee;font-size:22px}.bottom a{text-decoration:none}#storyViewer{position:fixed;top:0;left:0;right:0;bottom:0;background:black;z-index:100;display:none;align-items:center;justify-content:center;flex-direction:column}#storyViewer img,#storyViewer video{max-width:100%;max-height:80vh}#storyViewer p{color:white;margin-top:12px;font-weight:700}#storyViewer button{background:white;border:none;padding:10px 20px;border-radius:20px;margin-top:16px;font-weight:700}.uploadToast{position:fixed;top:60px;left:12px;right:12px;background:#111;color:white;padding:12px;border-radius:12px;z-index:200;display:none}.uploadToast .bar{height:6px;background:#333;border-radius:10px;overflow:hidden;margin-top:8px}.uploadToast .bar div{height:100%;width:0%;background:#4F21D8}</style></head>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VibeLoop</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial;background:#fafafa;color:#111}
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid #dbdbdb;padding:10px 14px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:24px;font-weight:800;background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.bell{position:relative;font-size:22px;text-decoration:none}.dot{position:absolute;top:-4px;right:-6px;background:red;color:#fff;font-size:10px;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.wrap{max-width:470px;margin:0 auto;padding-bottom:90px}
+.stories{display:flex;gap:14px;overflow-x:auto;padding:14px 12px;background:#fff;border-bottom:1px solid #eee}
+.story{flex:0 0 74px;text-align:center;cursor:pointer}.ring{width:64px;height:64px;border-radius:50%;padding:3px;background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976);margin:0 auto}.ring div{width:100%;height:100%;border-radius:50%;background:#fff;padding:2px;overflow:hidden;display:flex;align-items:center;justify-content:center}.ring img,.ring video{width:100%;height:100%;object-fit:cover;border-radius:50%}.story span{font-size:11px;display:block;margin-top:4px;white-space:nowrap;overflow:hidden}
+.card{background:#fff;border:1px solid #dbdbdb;border-radius:12px;margin:14px 10px;overflow:hidden}
+.card-head{padding:12px;display:flex;align-items:center;gap:10px}.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(45deg,#feda75,#d62976);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
+.followBtn{margin-left:auto;padding:6px 12px;border-radius:20px;border:1px solid #0095f6;color:#0095f6;background:#fff;font-weight:700;cursor:pointer}.followBtn.following{background:#0095f6;color:#fff}
+.media{width:100%;max-height:520px;object-fit:cover;background:#000;display:block;cursor:zoom-in}
+.actions{display:flex;gap:16px;padding:12px 12px 4px;font-size:22px}.actions button{background:none;border:none;font-size:22px;cursor:pointer}
+.likes{font-weight:700;font-size:13px;padding:0 12px}.caption{font-size:14px;padding:4px 12px}.comments{font-size:13px;color:#555;padding:4px 12px;cursor:pointer}.comment-row{display:flex;gap:6px;padding:2px 12px;font-size:13px}
+.add-comment{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #eee;margin-top:8px}.add-comment input{flex:1;border:none;outline:none}.add-comment button{border:none;background:none;color:#0095f6;font-weight:700;cursor:pointer}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #dbdbdb;display:flex;justify-content:space-around;padding:12px 0;z-index:20}.nav a{font-size:24px;text-decoration:none}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:50}.modal.open{display:flex}.modal img,.modal video{max-width:100%;max-height:90vh;border-radius:12px}.modal span{position:absolute;top:14px;right:18px;color:#fff;font-size:30px;cursor:pointer}
+.sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;max-height:70vh;display:none;flex-direction:column;z-index:60}.sheet.open{display:flex}.sheet-head{padding:14px;text-align:center;font-weight:800;border-bottom:1px solid #eee}.sheet-body{overflow:auto;padding:10px 0 80px}
+#progress{position:fixed;top:0;left:0;height:3px;background:#0095f6;width:0%;z-index:99}.empty{text-align:center;color:#888;padding:40px}
+</style></head>
 <body>
-<div class="top"><div class="logo">VibeLoop</div><div class="top-icons"><span onclick="window.location.href='notifications.html'">🔔</span><span onclick="window.location.href='messages.html'">💬</span></div></div>
-<div class="stories" id="stories"></div>
-<input type="file" id="storyFile" accept="image/*,video/*" style="display:none">
-<div id="feed"></div>
-<div class="uploadToast" id="toast"><div id="toastText">Uploading story... 0%</div><div class="bar"><div id="toastBar"></div></div></div>
-<div id="storyViewer"><img id="viewerImg" style="display:none"><video id="viewerVideo" controls style="display:none"></video><p id="viewerName"></p><button onclick="document.getElementById('storyViewer').style.display='none'">Close ✕</button></div>
-<div class="bottom"><a href="home.html">🏠</a><a href="explore.html">🔍</a><a href="create.html">➕</a><a href="notifications.html">❤️</a><a href="profile.html">👤</a></div>
+<div id="progress"></div>
+<div class="top"><div class="logo">VibeLoop</div><a href="notifications.html" class="bell">🔔<span class="dot" id="notifDot" style="display:none">0</span></a></div>
+<div class="wrap"><div class="stories" id="stories"></div><div id="feed"></div></div>
+<div class="nav"><a href="home.html">🏠</a><a href="explore.html">🔍</a><a href="create.html">➕</a><a href="reels.html">🎬</a><a href="profile.html">👤</a></div>
+<input type="file" id="storyFile" accept="image/*,video/*" hidden>
+<div class="modal" id="viewer" onclick="closeViewer()"><span>×</span><div id="viewerContent"></div></div>
+<div class="sheet" id="commentSheet"><div class="sheet-head">Comments <span style="float:right;cursor:pointer" onclick="closeComments()">✕</span></div><div class="sheet-body" id="sheetComments"></div><div class="add-comment"><input id="commentInput" placeholder="Add a comment..."><button onclick="sendComment()">Post</button></div></div>
 <script>
 const API='https://connect-world-backend-production-f81c3ab2.up.railway.app';
-const me=JSON.parse(localStorage.getItem('vibeloop_user')||'null');
-if(!me) window.location.href='login.html';
-let posts=[],stories=[];
-async function loadAll(){
-  try{ posts=await (await fetch(API+'/posts')).json(); stories=await (await fetch(API+'/stories')).json(); }
-  catch(e){ posts=JSON.parse(localStorage.getItem('vibeloop_posts')||'[]'); stories=JSON.parse(localStorage.getItem('vibeloop_stories')||'[]'); }
-  renderStories(); renderFeed();
+const user=JSON.parse(localStorage.getItem('vibeloop_user')||'null');
+if(!user) location.href='login.html';
+let allPosts=[]; let currentPostId=null;
+function timeAgo(t){const s=Math.floor((Date.now()-t)/1000); if(s<60) return 'just now'; if(s<3600) return Math.floor(s/60)+'m'; if(s<86400) return Math.floor(s/3600)+'h'; return Math.floor(s/86400)+'d';}
+async function checkNotif(){
+  try{ const r=await fetch(API+'/notifications/'+user.username); const n=await r.json(); const unread=n.filter(x=>!x.read).length; const d=document.getElementById('notifDot'); if(unread>0){ d.style.display='flex'; d.innerText=unread; } else d.style.display='none'; }catch(e){}
 }
-function renderStories(){
-  const el=document.getElementById('stories');
-  let h=`<div class="story-add" onclick="document.getElementById('storyFile').click()"><div>+</div><p>Your Story</p></div>`;
-  if(stories.length===0) h+=`<div style="padding:14px;color:#888;font-size:13px;white-space:nowrap">No stories yet — tap +</div>`;
-  else h+=stories.map((s,i)=>`<div class="story" onclick="viewStory(${i})"><img src="${s.image}"><p>${s.username}</p></div>`).join('');
-  el.innerHTML=h;
-}
-function viewStory(i){
-  let s=stories[i]; let isVideo=s.image&&(s.image.includes('.mp4')||s.image.includes('video'));
-  document.getElementById('viewerImg').style.display=isVideo?'none':'block';
-  document.getElementById('viewerVideo').style.display=isVideo?'block':'none';
-  if(isVideo) document.getElementById('viewerVideo').src=s.image; else document.getElementById('viewerImg').src=s.image;
-  document.getElementById('viewerName').textContent=s.username;
-  document.getElementById('storyViewer').style.display='flex';
-}
-// Compress photo - works on ALL phones
-function compressImage(file){
-  return new Promise((resolve)=>{
-    if(file.type.startsWith('video')) return resolve(file);
-    const reader=new FileReader();
-    reader.onload=()=>{
-      const img=new Image();
-      img.onload=()=>{
-        const canvas=document.createElement('canvas');
-        let w=img.width,h=img.height,max=1000;
-        if(w>max){h=h*max/w;w=max;} if(h>max){w=w*max/h;h=max;}
-        canvas.width=w; canvas.height=h;
-        canvas.getContext('2d').drawImage(img,0,0,w,h);
-        canvas.toBlob(b=>{ resolve(new File([b],'story.jpg',{type:'image/jpeg'})); },'image/jpeg',0.75);
-      };
-      img.onerror=()=>resolve(file);
-      img.src=reader.result;
-    };
-    reader.onerror=()=>resolve(file);
-    reader.readAsDataURL(file);
-  });
-}
-function uploadWithProgress(fd,onPct){
-  return new Promise((resolve,reject)=>{
-    const xhr=new XMLHttpRequest(); xhr.open('POST',API+'/upload');
-    xhr.upload.onprogress=e=>{ if(e.lengthComputable) onPct(Math.round(e.loaded/e.total*100)); };
-    xhr.onload=()=>{ if(xhr.status>=200&&xhr.status<300){ try{ resolve(JSON.parse(xhr.responseText)); }catch(e){ reject(new Error('Bad server response: '+xhr.responseText.slice(0,100))); } } else { reject(new Error('Server said: '+xhr.status+' '+xhr.responseText.slice(0,120))); } };
-    xhr.onerror=()=>reject(new Error('Network error - check Railway is Active'));
-    xhr.send(fd);
-  });
-}
-document.getElementById('storyFile').addEventListener('change', async e=>{
-  let file=e.target.files[0]; if(!file) return;
-  const toast=document.getElementById('toast'); toast.style.display='block';
-  document.getElementById('toastText').textContent='Compressing...';
+async function load(){
   try{
-    file = await compressImage(file);
-    document.getElementById('toastText').textContent='Uploading story... 0%';
-    const fd=new FormData(); fd.append('file',file);
-    const up=await uploadWithProgress(fd,pct=>{
-      document.getElementById('toastText').textContent='Uploading story... '+pct+'%';
-      document.getElementById('toastBar').style.width=pct+'%';
-    });
-    if(!up.url) throw new Error('No URL from Cloudinary - check CLOUDINARY_API_SECRET in Railway');
-    document.getElementById('toastText').textContent='Saving story...';
-    const saveRes = await fetch(API+'/stories',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:me.username,email:me.email,image:up.url})});
-    if(!saveRes.ok) throw new Error('Save failed: '+saveRes.status);
-    toast.style.display='none'; location.reload();
-  }catch(err){
-    document.getElementById('toastText').textContent='FAILED: '+err.message;
-    alert('Story upload failed: '+err.message);
-    setTimeout(()=>toast.style.display='none',4000);
-  }
-});
-function renderFeed(){
-  const feed=document.getElementById('feed');
-  if(posts.length===0){ feed.innerHTML=`<div class="empty"><div style="font-size:50px">🌍</div><h3>No posts yet</h3><p>Be the first to post</p><button onclick="window.location.href='create.html'" style="margin-top:16px;background:#4F21D8;color:white;border:none;padding:12px 24px;border-radius:20px;font-weight:700">Create First Post +</button></div>`; return; }
-  feed.innerHTML=posts.map((p,i)=>{
-    let isVideo=p.image&&(p.image.includes('.mp4')||p.image.includes('video'));
-    let media=isVideo?`<video class="main" src="${p.image}" controls></video>`:(p.image?`<img class="main" src="${p.image}">`:'');
-    return `<div class="post"><div class="post-head"><img src="${p.userPic||'https://via.placeholder.com/40'}"><div><b>${p.username}</b><br><span>${new Date(p.time).toLocaleString()}</span></div></div>${media}<div class="post-actions"><button>❤️<span>${p.likes||0}</span></button><button>💬<span>${(p.comments||[]).length}</span></button><button>↗️<span>${p.shares||0}</span></button></div><div class="caption"><b>${p.username}</b> ${p.caption||''}</div><div class="comments">${(p.comments||[]).map(c=>`<div class="comment"><b>${c.username}</b> ${c.text}</div>`).join('')}</div><div class="add-comment"><input id="cmt-${i}" placeholder="Add a comment..."><button onclick="alert('Comment coming')">Post</button></div></div>`;
-  }).join('');
+    const [pr,sr]=await Promise.all([fetch(API+'/posts'),fetch(API+'/stories')]);
+    allPosts=await pr.json(); const stories=await sr.json();
+    document.getElementById('stories').innerHTML=`<div class="story" onclick="addStory()"><div class="ring"><div style="background:#f0f0f0;font-size:28px">+</div></div><span>Your story</span></div>`+stories.map(s=>`<div class="story" onclick="viewMedia('${s.media}')"><div class="ring"><div>${s.media&&s.media.includes('.mp4')?`<video src="${s.media}" muted></video>`:`<img src="${s.media}">`}</div></div><span>${s.username||'user'}</span></div>`).join('');
+    let html='';
+    for(const p of allPosts){
+      let isFollowing=false;
+      if(p.username!==user.username){ try{ const fr=await fetch(API+'/is-following/'+user.username+'/'+p.username); const fd=await fr.json(); isFollowing=fd.isFollowing; }catch(e){} }
+      const liked=(p.likedBy||[]).includes(user.username);
+      html+=`<div class="card"><div class="card-head"><div class="avatar">${(p.username||'U')[0].toUpperCase()}</div><div><b>@${p.username||'user'}</b><small>${timeAgo(p.time||Date.now())}</small></div>${p.username!==user.username?`<button class="followBtn ${isFollowing?'following':''}" onclick="toggleFollow('${p.username}',this)">${isFollowing?'Following':'Follow'}</button>`:''}</div>
+      ${p.media? (p.media.includes('.mp4')?`<video class="media" src="${p.media}" controls></video>`:`<img class="media" src="${p.media}" onclick="viewMedia('${p.media}')" ondblclick="likePost('${p.id}')">`):''}
+      <div class="actions"><button onclick="likePost('${p.id}')">${liked?'❤️':'🤍'}</button><button onclick="openComments('${p.id}')">💬</button><button onclick="sharePost('${p.id}')">↗️</button></div>
+      <div class="likes">${p.likes||0} likes • ${p.shares||0} shares</div>
+      <div class="caption"><b>@${p.username||'user'}</b> ${p.caption||''}</div>
+      ${(p.comments||[]).slice(-2).map(c=>`<div class="comment-row"><b>${c.username}</b><span>${c.text}</span></div>`).join('')}
+      <div class="comments" onclick="openComments('${p.id}')">View all ${(p.comments||[]).length} comments</div></div>`;
+    }
+    document.getElementById('feed').innerHTML=html||'<div class="empty">No posts yet — tap ➕ to be first!</div>';
+    checkNotif();
+  }catch(e){ document.getElementById('feed').innerHTML='<div class="empty">Backend not reachable</div>'; }
 }
-loadAll();
-</script>
-</body>
-</html>
+async function toggleFollow(name,btn){
+  const r=await fetch(API+'/follow',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({follower:user.username, following:name})});
+  const d=await r.json(); if(d.success){ btn.innerText=d.isFollowing?'Following':'Follow'; btn.classList.toggle('following', d.isFollowing); }
+}
+async function likePost(id){ await fetch(API+'/posts/'+id+'/like',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.username})}); load(); }
+function openComments(id){ currentPostId=id; document.getElementById('commentSheet').classList.add('open'); renderComments(); }
+function closeComments(){ document.getElementById('commentSheet').classList.remove('open'); }
+function renderComments(){ const p=allPosts.find(x=>String(x.id)===String(currentPostId)); document.getElementById('sheetComments').innerHTML=(p?.comments||[]).length?(p.comments.map(c=>`<div class="comment-row"><b>${c.username}</b><span>${c.text}</span></div>`).join('')):'<p style="text-align:center;color:#888">No comments yet</p>'; }
+async function sendComment(){ const text=document.getElementById('commentInput').value.trim(); if(!text) return; await fetch(API+'/posts/'+currentPostId+'/comment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.username,text})}); document.getElementById('commentInput').value=''; await load(); renderComments(); }
+async function sharePost(id){ await fetch(API+'/posts/'+id+'/share',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.username})}); const link=location.href.split('#')[0]; try{ await navigator.clipboard.writeText(link); alert('Link copied! Share anywhere.'); }catch(e){ alert('Shared!'); } load(); }
+function viewMedia(url){ document.getElementById('viewerContent').innerHTML=url.includes('.mp4')?`<video src="${url}" controls autoplay style="width:100%"></video>`:`<img src="${url}">`; document.getElementById('viewer').classList.add('open'); }
+function closeViewer(){ document.getElementById('viewer').classList.remove('open'); }
+function addStory(){ document.getElementById('storyFile').click(); }
+document.getElementById('storyFile').addEventListener('change', async e=>{ const file=e.target.files[0]; if(!file) return; const fd=new FormData(); fd.append('file',file); const bar=document.getElementById('progress'); bar.style.width='30%'; try{ const ur=await fetch(API+'/upload',{method:'POST',body:fd}); const ud=await ur.json(); if(!ud.url) return alert('Upload failed'); await fetch(API+'/stories',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.username,media:ud.url})}); bar.style.width='100%'; setTimeout(()=>bar.style.width='0%',400); load(); }catch(err){ alert('Upload failed'); bar.style.width='0%'; }});
+load(); setInterval(checkNotif, 10000);
+</script></body></html>
