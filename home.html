@@ -18,10 +18,9 @@
 .nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #dbdbdb;display:flex;justify-content:space-around;padding:12px 0;z-index:20}.nav a{font-size:24px;text-decoration:none}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:50}.modal.open{display:flex}.modal img,.modal video{max-width:100%;max-height:90vh;border-radius:12px}.modal span{position:absolute;top:14px;right:18px;color:#fff;font-size:30px;cursor:pointer}
 .sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;max-height:70vh;display:none;flex-direction:column;z-index:60}.sheet.open{display:flex}.sheet-head{padding:14px;text-align:center;font-weight:800;border-bottom:1px solid #eee}.sheet-body{overflow:auto;padding:10px 0 80px}
-#progress{position:fixed;top:0;left:0;height:3px;background:#0095f6;width:0%;z-index:99}.empty{text-align:center;color:#888;padding:40px}
+.empty{text-align:center;color:#888;padding:40px}
 </style></head>
 <body>
-<div id="progress"></div>
 <div class="top"><div class="logo">VibeLoop</div><a href="notifications.html" class="bell">🔔<span class="dot" id="notifDot" style="display:none">0</span></a></div>
 <div class="wrap"><div class="stories" id="stories"></div><div id="feed"></div></div>
 <div class="nav"><a href="home.html">🏠</a><a href="explore.html">🔍</a><a href="create.html">➕</a><a href="reels.html">🎬</a><a href="profile.html">👤</a></div>
@@ -33,6 +32,7 @@ const API='https://connect-world-backend-production-f81c3ab2.up.railway.app';
 const user=JSON.parse(localStorage.getItem('vibeloop_user')||'null');
 if(!user) location.href='login.html';
 let allPosts=[]; let currentPostId=null;
+function getId(p){ return p._id || p.id; }
 function getMedia(p){ return p.image || p.media || p.video || p.url || ''; }
 function timeAgo(t){const s=Math.floor((Date.now()-t)/1000); if(s<60) return 'just now'; if(s<3600) return Math.floor(s/60)+'m'; if(s<86400) return Math.floor(s/3600)+'h'; return Math.floor(s/86400)+'d';}
 async function checkNotif(){
@@ -48,35 +48,36 @@ async function load(){
     }).join('');
     let html='';
     for(const p of allPosts){
+      const pid = getId(p);
       let isFollowing=false;
       if(p.username!==user.username){ try{ const fr=await fetch(API+'/is-following/'+user.username+'/'+p.username); const fd=await fr.json(); isFollowing=fd.isFollowing; }catch(e){} }
       const liked=(p.likedBy||[]).includes(user.username);
       const m = getMedia(p);
       html+=`<div class="card"><div class="card-head"><div class="avatar">${(p.username||'U')[0].toUpperCase()}</div><div><b>@${p.username||'user'}</b><small>${timeAgo(p.time||Date.now())}</small></div>${p.username!==user.username?`<button class="followBtn ${isFollowing?'following':''}" onclick="toggleFollow('${p.username}',this)">${isFollowing?'Following':'Follow'}</button>`:''}</div>
-      ${m? (m.includes('.mp4')?`<video class="media" src="${m}" controls></video>`:`<img class="media" src="${m}" onclick="viewMedia('${m}')" ondblclick="likePost('${p.id}')">`):''}
-      <div class="actions"><button onclick="likePost('${p.id}')">${liked?'❤️':'🤍'}</button><button onclick="openComments('${p.id}')">💬</button><button onclick="sharePost('${p.id}')">↗️</button></div>
+      ${m? (m.includes('.mp4')?`<video class="media" src="${m}" controls></video>`:`<img class="media" src="${m}" onclick="viewMedia('${m}')" ondblclick="likePost('${pid}')">`):''}
+      <div class="actions"><button onclick="likePost('${pid}')">❤️</button><button onclick="openComments('${pid}')">💬</button><button onclick="sharePost('${pid}')">↗️</button></div>
       <div class="likes">${p.likes||0} likes • ${p.shares||0} shares</div>
       <div class="caption"><b>@${p.username||'user'}</b> ${p.caption||''}</div>
       ${(p.comments||[]).slice(-2).map(c=>`<div class="comment-row"><b>${c.username}</b><span>${c.text}</span></div>`).join('')}
-      <div class="comments" onclick="openComments('${p.id}')">View all ${(p.comments||[]).length} comments</div></div>`;
+      <div class="comments" onclick="openComments('${pid}')">View all ${(p.comments||[]).length} comments</div></div>`;
     }
     document.getElementById('feed').innerHTML=html||'<div class="empty">No posts yet — tap ➕ to be first!</div>';
     checkNotif();
-  }catch(e){ document.getElementById('feed').innerHTML='<div class="empty">Backend not reachable</div>'; }
+  }catch(e){ document.getElementById('feed').innerHTML='<div class="empty">Backend not reachable - check Railway</div>'; }
 }
 async function toggleFollow(name,btn){
   const r=await fetch(API+'/follow',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({follower:user.username, following:name})});
   const d=await r.json(); if(d.success){ btn.innerText=d.isFollowing?'Following':'Follow'; btn.classList.toggle('following', d.isFollowing); }
 }
-async function likePost(id){ await fetch(API+'/posts/'+id+'/like',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.username})}); load(); }
+async function likePost(id){ try{ const r=await fetch(API+'/posts/'+id+'/like',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.username})}); if(!r.ok) throw new Error('like failed'); load(); }catch(e){ alert('Like failed - backend not connected. Check /health'); } }
 function openComments(id){ currentPostId=id; document.getElementById('commentSheet').classList.add('open'); renderComments(); }
 function closeComments(){ document.getElementById('commentSheet').classList.remove('open'); }
-function renderComments(){ const p=allPosts.find(x=>String(x.id)===String(currentPostId)); document.getElementById('sheetComments').innerHTML=(p?.comments||[]).length?(p.comments.map(c=>`<div class="comment-row"><b>${c.username}</b><span>${c.text}</span></div>`).join('')):'<p style="text-align:center;color:#888">No comments yet</p>'; }
-async function sendComment(){ const text=document.getElementById('commentInput').value.trim(); if(!text) return; await fetch(API+'/posts/'+currentPostId+'/comment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.username,text})}); document.getElementById('commentInput').value=''; await load(); renderComments(); }
-async function sharePost(id){ await fetch(API+'/posts/'+id+'/share',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.username})}); const link=location.href.split('#')[0]; try{ await navigator.clipboard.writeText(link); alert('Link copied! Share anywhere.'); }catch(e){ alert('Shared!'); } load(); }
+function renderComments(){ const p=allPosts.find(x=>String(getId(x))===String(currentPostId)); document.getElementById('sheetComments').innerHTML=(p?.comments||[]).length?(p.comments.map(c=>`<div class="comment-row"><b>${c.username}</b><span>${c.text}</span></div>`).join('')):'<p style="text-align:center;color:#888">No comments yet</p>'; }
+async function sendComment(){ const text=document.getElementById('commentInput').value.trim(); if(!text) return; try{ const r=await fetch(API+'/posts/'+currentPostId+'/comment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.username,text})}); if(!r.ok) throw new Error('comment failed'); document.getElementById('commentInput').value=''; await load(); renderComments(); }catch(e){ alert('Comment failed - backend not connected'); } }
+async function sharePost(id){ await fetch(API+'/posts/'+id+'/share',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.username})}); try{ await navigator.clipboard.writeText(location.href); alert('Link copied!'); }catch(e){ alert('Shared!'); } load(); }
 function viewMedia(url){ document.getElementById('viewerContent').innerHTML=url.includes('.mp4')?`<video src="${url}" controls autoplay style="width:100%"></video>`:`<img src="${url}">`; document.getElementById('viewer').classList.add('open'); }
 function closeViewer(){ document.getElementById('viewer').classList.remove('open'); }
 function addStory(){ document.getElementById('storyFile').click(); }
-document.getElementById('storyFile').addEventListener('change', async e=>{ const file=e.target.files[0]; if(!file) return; const fd=new FormData(); fd.append('file',file); const bar=document.getElementById('progress'); bar.style.width='30%'; try{ const ur=await fetch(API+'/upload',{method:'POST',body:fd}); const ud=await ur.json(); if(!ud.url) return alert('Upload failed'); await fetch(API+'/stories',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.username,media:ud.url,image:ud.url})}); bar.style.width='100%'; setTimeout(()=>bar.style.width='0%',400); load(); }catch(err){ alert('Upload failed'); bar.style.width='0%'; }});
+document.getElementById('storyFile').addEventListener('change', async e=>{ const file=e.target.files[0]; if(!file) return; try{ const fd=new FormData(); fd.append('file',file); const ur=await fetch(API+'/upload',{method:'POST',body:fd}); const ud=await ur.json(); if(!ud.url) return alert('Story failed - try again'); await fetch(API+'/stories',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.username,media:ud.url,image:ud.url})}); load(); }catch(err){ alert('Story failed - try again'); }});
 load(); setInterval(checkNotif, 10000);
 </script></body></html>
