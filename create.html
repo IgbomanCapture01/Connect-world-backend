@@ -1,47 +1,112 @@
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Create - VibeLoop</title>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Create Post - VibeLoop</title>
 <style>
-body{margin:0;font-family:Arial;background:#fafafa;color:#111;padding:20px}
-h2{text-align:center}
-input,textarea{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #ddd;background:#fff;color:#111;box-sizing:border-box}
-button{width:100%;padding:14px;border:none;border-radius:10px;background:#0095f6;color:#fff;font-weight:700;font-size:16px;margin-top:10px;cursor:pointer}
-button:disabled{opacity:.5}
-#preview{width:100%;max-height:400px;object-fit:cover;border-radius:12px;display:none;margin-top:10px}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #dbdbdb;display:flex;justify-content:space-around;padding:12px 0}
-.nav a{color:#111;text-decoration:none;font-size:22px}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#fff;color:#111;padding-bottom:90px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 10px}
+.top a{color:#6d28d9;text-decoration:none;font-size:16px;font-weight:600}
+.top h2{margin:0;font-size:19px;font-weight:800}
+.top .icon{font-size:22px}
+.userRow{display:flex;align-items:center;gap:10px;padding:8px 16px}
+.av{width:48px;height:48px;border-radius:50%;background:linear-gradient(45deg,#feda75,#d62976);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;background-size:cover;background-position:center;border:2px solid #a78bfa;flex-shrink:0}
+.av2{width:28px;height:28px;border-radius:50%;background:#ddd;background-size:cover;background-position:center;flex-shrink:0}
+.name{font-weight:700;font-size:15px}
+.privacy{display:inline-flex;align-items:center;gap:4px;background:#f3f0ff;color:#6d28d9;font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;margin-top:2px;border:none;cursor:pointer}
+.captionBox{margin:12px 16px;background:#f6f6f8;border-radius:14px;padding:14px}
+.captionBox textarea{width:100%;border:none;background:transparent;outline:none;resize:none;font-size:16px;font-family:Arial;min-height:60px;color:#111}
+.captionBox textarea::placeholder{color:#999}
+.previewWrap{margin:0 16px;position:relative;display:none}
+.previewWrap img,.previewWrap video{width:100%;max-height:380px;object-fit:cover;border-radius:16px;display:block}
+.removeBtn{position:absolute;top:10px;right:10px;background:#fff;border:none;width:30px;height:30px;border-radius:50%;font-size:16px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.addTitle{padding:18px 16px 10px;font-weight:800;font-size:17px}
+.opt{margin:0 16px 10px;background:#f6f6f8;border-radius:12px;padding:14px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;font-weight:600;font-size:15px}
+.opt span{font-size:22px}
+.opt small{margin-left:auto;color:#6d28d9;font-size:20px}
+.tagBox{margin:0 16px 10px;background:#f6f6f8;border-radius:12px;padding:12px;display:none}
+.tagBox input{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;outline:none}
+.postBtn{margin:18px 16px 0;width:calc(100% - 32px);padding:15px;border:none;border-radius:30px;background:#6d28d9;color:#fff;font-weight:800;font-size:17px;cursor:pointer}
+.postBtn:disabled{opacity:.5}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #eee;display:flex;justify-content:space-around;padding:12px 0 18px}
+.nav a{font-size:26px;text-decoration:none;color:#111}
+.nav a.active{color:#6d28d9}
 </style></head>
 <body>
-<h2>New Post</h2>
-<input type="file" id="file" accept="image/*,video/*">
-<img id="preview">
-<textarea id="caption" placeholder="Write a caption..."></textarea>
-<button id="postBtn" onclick="postNow()">Post Now</button>
-<button onclick="window.location.href='home.html'" style="background:#333">Cancel</button>
-<div style="height:70px"></div>
-<div class="nav"><a href="home.html">🏠</a><a href="explore.html">🔍</a><a href="create.html">➕</a><a href="reels.html">🎬</a><a href="profile.html">👤</a></div>
+<div class="top"><a href="home.html">Cancel</a><h2>Create Post</h2><span class="icon">◎</span></div>
+<div class="userRow">
+  <div class="av" id="av">U</div>
+  <div><div class="name" id="userName">@user</div><button class="privacy" onclick="togglePrivacy()" id="privacyBtn">🌍 Public ∨</button></div>
+</div>
+<div class="captionBox"><textarea id="caption" placeholder="What's on your mind?"></textarea></div>
+<div class="previewWrap" id="previewWrap">
+  <img id="previewImg" style="display:none">
+  <video id="previewVideo" controls style="display:none"></video>
+  <button class="removeBtn" onclick="removeMedia()">✕</button>
+</div>
+<div class="addTitle">Add to your post</div>
+<div class="opt" onclick="document.getElementById('photoFile').click()"><span>🖼️</span> Photo</div>
+<div class="opt" onclick="document.getElementById('videoFile').click()"><span>🎥</span> Video <small>📍</small></div>
+<div class="opt" onclick="toggleTag()"><span>🏷️</span> Tag People</div>
+<div class="tagBox" id="tagBox"><input id="tags" placeholder="Tag people - e.g. @igbo_man, @ada"><small style="color:#888">Separate with comma</small></div>
+<input type="file" id="photoFile" accept="image/*" hidden>
+<input type="file" id="videoFile" accept="video/*" hidden>
+<button class="postBtn" id="postBtn" onclick="postNow()">Post</button>
+<div class="nav"><a href="home.html">🏠</a><a href="explore.html">🔍</a><a href="create.html" class="active">➕</a><a href="notifications.html">❤️</a><a href="profile.html">👤</a></div>
 <script>
 const API='https://connect-world-backend-production-f81c3ab2.up.railway.app';
-const user=JSON.parse(localStorage.getItem('vibeloop_user')||'null');
-if(!user) window.location.href='login.html';
-document.getElementById('file').addEventListener('change',e=>{
-  const f=e.target.files[0]; if(!f) return;
-  const p=document.getElementById('preview'); p.src=URL.createObjectURL(f); p.style.display='block';
-});
+let user=null;
+try{ user=JSON.parse(localStorage.getItem('vibeloop_user')||'null'); }catch(e){ user=null; }
+if(!user || !user.username) location.href='login.html';
+let privacy='Public';
+let selectedFile=null;
+async function loadUser(){
+  document.getElementById('userName').innerText=user.username;
+  document.getElementById('av').innerText=user.username[0].toUpperCase();
+  try{ const r=await fetch(API+'/user/'+user.username); if(r.ok){ const d=await r.json(); if(d.profilePic){ document.getElementById('av').style.backgroundImage=`url(${d.profilePic})`; document.getElementById('av').innerText=''; } if(d.fullName) document.getElementById('userName').innerText=d.fullName; } }catch(e){}
+}
+function togglePrivacy(){
+  privacy = privacy==='Public' ? 'Friends Only' : 'Public';
+  document.getElementById('privacyBtn').innerText = (privacy==='Public'?'🌍 Public':'👥 Friends Only')+' ∨';
+}
+function toggleTag(){
+  const b=document.getElementById('tagBox'); b.style.display = b.style.display==='block' ? 'none' : 'block';
+}
+function handleFile(file){
+  if(!file) return;
+  selectedFile=file;
+  const wrap=document.getElementById('previewWrap');
+  const img=document.getElementById('previewImg'), vid=document.getElementById('previewVideo');
+  const url=URL.createObjectURL(file);
+  wrap.style.display='block';
+  if(file.type.startsWith('video')){ img.style.display='none'; vid.style.display='block'; vid.src=url; }
+  else { vid.style.display='none'; vid.pause(); img.style.display='block'; img.src=url; }
+}
+document.getElementById('photoFile').addEventListener('change', e=>handleFile(e.target.files[0]));
+document.getElementById('videoFile').addEventListener('change', e=>handleFile(e.target.files[0]));
+function removeMedia(){
+  selectedFile=null;
+  document.getElementById('previewWrap').style.display='none';
+  document.getElementById('photoFile').value=''; document.getElementById('videoFile').value='';
+}
 async function postNow(){
-  const file=document.getElementById('file').files[0];
-  const caption=document.getElementById('caption').value;
-  if(!file) return alert('Pick a photo/video first');
-  if(file.size > 50*1024*1024) return alert('File too big! Pick smaller file.');
+  const caption=document.getElementById('caption').value.trim();
+  const tags=document.getElementById('tags') ? document.getElementById('tags').value.trim() : '';
+  if(!selectedFile && !caption) return alert('Write something or add a photo/video first');
+  if(selectedFile && selectedFile.size > 50*1024*1024) return alert('File too big! Pick smaller file under 50MB.');
   const btn=document.getElementById('postBtn'); btn.disabled=true; btn.innerText='Posting... Please wait';
   try{
-    const fd=new FormData(); fd.append('file',file);
-    const ur=await fetch(API+'/upload',{method:'POST',body:fd});
-    const ud=await ur.json();
-    console.log('upload',ud);
-    if(!ud.url) throw new Error('upload failed: '+(ud.error||'no url'));
-    const pr=await fetch(API+'/posts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.username,email:user.email,caption,media:ud.url,image:ud.url})});
-    if(!pr.ok) throw new Error('save failed');
-    window.location.href='home.html';
-  }catch(e){ console.error(e); alert('Post failed - '+e.message); btn.disabled=false; btn.innerText='Post Now'; }
+    let mediaUrl='';
+    if(selectedFile){
+      const fd=new FormData(); fd.append('file', selectedFile);
+      const ur=await fetch(API+'/upload',{method:'POST',body:fd});
+      const ud=await ur.json();
+      if(!ud.url) throw new Error('Upload failed - try again');
+      mediaUrl=ud.url;
+    }
+    const fullCaption = tags ? caption + ' ' + tags.split(',').map(t=>t.trim().startsWith('@')?t.trim():'@'+t.trim()).join(' ') : caption;
+    const pr=await fetch(API+'/posts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.username,email:user.email,caption:fullCaption,media:mediaUrl,image:mediaUrl,privacy,tags})});
+    if(!pr.ok) throw new Error('Save failed');
+    location.href='home.html';
+  }catch(e){ alert('Post failed - '+e.message); btn.disabled=false; btn.innerText='Post'; }
 }
+loadUser();
 </script></body></html>
