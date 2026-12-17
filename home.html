@@ -33,6 +33,7 @@ const API='https://connect-world-backend-production-f81c3ab2.up.railway.app';
 const user=JSON.parse(localStorage.getItem('vibeloop_user')||'null');
 if(!user) location.href='login.html';
 let allPosts=[]; let currentPostId=null;
+function getMedia(p){ return p.image || p.media || p.video || p.url || ''; }
 function timeAgo(t){const s=Math.floor((Date.now()-t)/1000); if(s<60) return 'just now'; if(s<3600) return Math.floor(s/60)+'m'; if(s<86400) return Math.floor(s/3600)+'h'; return Math.floor(s/86400)+'d';}
 async function checkNotif(){
   try{ const r=await fetch(API+'/notifications/'+user.username); const n=await r.json(); const unread=n.filter(x=>!x.read).length; const d=document.getElementById('notifDot'); if(unread>0){ d.style.display='flex'; d.innerText=unread; } else d.style.display='none'; }catch(e){}
@@ -41,14 +42,18 @@ async function load(){
   try{
     const [pr,sr]=await Promise.all([fetch(API+'/posts'),fetch(API+'/stories')]);
     allPosts=await pr.json(); const stories=await sr.json();
-    document.getElementById('stories').innerHTML=`<div class="story" onclick="addStory()"><div class="ring"><div style="background:#f0f0f0;font-size:28px">+</div></div><span>Your story</span></div>`+stories.map(s=>`<div class="story" onclick="viewMedia('${s.media}')"><div class="ring"><div>${s.media&&s.media.includes('.mp4')?`<video src="${s.media}" muted></video>`:`<img src="${s.media}">`}</div></div><span>${s.username||'user'}</span></div>`).join('');
+    document.getElementById('stories').innerHTML=`<div class="story" onclick="addStory()"><div class="ring"><div style="background:#f0f0f0;font-size:28px">+</div></div><span>Your story</span></div>`+stories.map(s=>{
+      const sm = s.image || s.media || '';
+      return `<div class="story" onclick="viewMedia('${sm}')"><div class="ring"><div>${sm&&sm.includes('.mp4')?`<video src="${sm}" muted></video>`:`<img src="${sm}">`}</div></div><span>${s.username||'user'}</span></div>`
+    }).join('');
     let html='';
     for(const p of allPosts){
       let isFollowing=false;
       if(p.username!==user.username){ try{ const fr=await fetch(API+'/is-following/'+user.username+'/'+p.username); const fd=await fr.json(); isFollowing=fd.isFollowing; }catch(e){} }
       const liked=(p.likedBy||[]).includes(user.username);
+      const m = getMedia(p);
       html+=`<div class="card"><div class="card-head"><div class="avatar">${(p.username||'U')[0].toUpperCase()}</div><div><b>@${p.username||'user'}</b><small>${timeAgo(p.time||Date.now())}</small></div>${p.username!==user.username?`<button class="followBtn ${isFollowing?'following':''}" onclick="toggleFollow('${p.username}',this)">${isFollowing?'Following':'Follow'}</button>`:''}</div>
-      ${p.media? (p.media.includes('.mp4')?`<video class="media" src="${p.media}" controls></video>`:`<img class="media" src="${p.media}" onclick="viewMedia('${p.media}')" ondblclick="likePost('${p.id}')">`):''}
+      ${m? (m.includes('.mp4')?`<video class="media" src="${m}" controls></video>`:`<img class="media" src="${m}" onclick="viewMedia('${m}')" ondblclick="likePost('${p.id}')">`):''}
       <div class="actions"><button onclick="likePost('${p.id}')">${liked?'❤️':'🤍'}</button><button onclick="openComments('${p.id}')">💬</button><button onclick="sharePost('${p.id}')">↗️</button></div>
       <div class="likes">${p.likes||0} likes • ${p.shares||0} shares</div>
       <div class="caption"><b>@${p.username||'user'}</b> ${p.caption||''}</div>
@@ -72,6 +77,6 @@ async function sharePost(id){ await fetch(API+'/posts/'+id+'/share',{method:'POS
 function viewMedia(url){ document.getElementById('viewerContent').innerHTML=url.includes('.mp4')?`<video src="${url}" controls autoplay style="width:100%"></video>`:`<img src="${url}">`; document.getElementById('viewer').classList.add('open'); }
 function closeViewer(){ document.getElementById('viewer').classList.remove('open'); }
 function addStory(){ document.getElementById('storyFile').click(); }
-document.getElementById('storyFile').addEventListener('change', async e=>{ const file=e.target.files[0]; if(!file) return; const fd=new FormData(); fd.append('file',file); const bar=document.getElementById('progress'); bar.style.width='30%'; try{ const ur=await fetch(API+'/upload',{method:'POST',body:fd}); const ud=await ur.json(); if(!ud.url) return alert('Upload failed'); await fetch(API+'/stories',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.username,media:ud.url})}); bar.style.width='100%'; setTimeout(()=>bar.style.width='0%',400); load(); }catch(err){ alert('Upload failed'); bar.style.width='0%'; }});
+document.getElementById('storyFile').addEventListener('change', async e=>{ const file=e.target.files[0]; if(!file) return; const fd=new FormData(); fd.append('file',file); const bar=document.getElementById('progress'); bar.style.width='30%'; try{ const ur=await fetch(API+'/upload',{method:'POST',body:fd}); const ud=await ur.json(); if(!ud.url) return alert('Upload failed'); await fetch(API+'/stories',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.username,media:ud.url,image:ud.url})}); bar.style.width='100%'; setTimeout(()=>bar.style.width='0%',400); load(); }catch(err){ alert('Upload failed'); bar.style.width='0%'; }});
 load(); setInterval(checkNotif, 10000);
 </script></body></html>
