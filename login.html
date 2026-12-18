@@ -1,33 +1,22 @@
-<!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Login - VibeLoop</title>
-<style>
-body{margin:0;font-family:Arial;background:#000;color:#fff;display:flex;justify-content:center;min-height:100vh}
-.box{width:100%;max-width:400px;padding:30px 20px;text-align:center}
-.logo{font-size:42px;font-weight:900;background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-input{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #333;background:#111;color:#fff;box-sizing:border-box}
-button{width:100%;padding:14px;border:none;border-radius:10px;background:#0095f6;color:#fff;font-weight:700;font-size:16px;margin-top:10px;cursor:pointer}
-a{color:#0095f6;text-decoration:none}
-</style></head>
-<body><div class="box">
-<div class="logo">VibeLoop</div><p>Login to see photos & stories</p>
-<input id="email" type="email" placeholder="Email">
-<input id="password" type="password" placeholder="Password">
-<button onclick="login()">Log In</button>
-<p>Don't have account? <a href="signup.html">Sign Up</a></p>
-</div>
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Login - VibeLoop</title>
+<style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:Arial;background:#fff;padding:16px}h1{text-align:center;margin:30px 0 4px}p{text-align:center;color:#666;font-size:13px}label{display:block;margin:16px 0 6px;font-weight:700;font-size:14px}input{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;font-size:15px;background:#f9f9f9}button{width:100%;padding:14px;margin-top:20px;background:#0095f6;color:#fff;border:none;border-radius:12px;font-weight:800;font-size:16px}.link{text-align:center;margin-top:14px}.link a{color:#0095f6;text-decoration:none;font-weight:700}</style></head><body>
+<h1>VibeLoop</h1><p>Welcome back</p>
+<label>Email</label><input id="email" type="email" placeholder="you@email.com">
+<label>Password</label><input id="password" type="password" placeholder="Password">
+<button id="btn" onclick="login()">Login</button>
+<div class="link">No account? <a href="signup.html">Create Account</a></div>
 <script>
-const API='https://connect-world-backend-production-f81c3ab2.up.railway.app';
 async function login(){
   const email=document.getElementById('email').value.trim();
   const password=document.getElementById('password').value;
-  if(!email||!password) return alert('Fill email + password');
+  if(!email||!password){ alert('Enter email and password'); return; }
+  document.getElementById('btn').textContent='Logging in...';
   try{
-    const res=await fetch(API+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});
+    const res=await fetch('/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});
     const data=await res.json();
-    if(!data.success) return alert(data.error||'Login failed');
-    localStorage.setItem('vibeloop_user',JSON.stringify(data.user));
-    window.location.href='home.html';
-  }catch(e){ alert('Backend not reachable - check Railway Active'); }
+    if(!res.ok){ alert(data.message||'Login failed'); document.getElementById('btn').textContent='Login'; return; }
+    localStorage.setItem('vibeloopUser',JSON.stringify(data));
+    location.href='home.html';
+  }catch(e){ alert('Network error: '+e.message); document.getElementById('btn').textContent='Login'; }
 }
 </script></body></html>
