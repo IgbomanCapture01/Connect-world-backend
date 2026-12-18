@@ -21,12 +21,10 @@ async function signup(){
   document.getElementById('btn').textContent='Creating account...';
   try{
     const res=await fetch('/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,email,password,fullName})});
-    const text=await res.text();
-    let data; try{ data=JSON.parse(text); }catch(e){ alert('Server returned HTML, not JSON. Server.js is old. Redeploy server.js. Got: '+text.slice(0,100)); document.getElementById('btn').textContent='Create Account'; return; }
+    const text=await res.text(); let data; try{ data=JSON.parse(text); }catch(e){ alert('Server returned HTML. Redeploy server.js. Got: '+text.slice(0,100)); document.getElementById('btn').textContent='Create Account'; return; }
     if(!res.ok){ alert(data.message||'Signup failed'); document.getElementById('btn').textContent='Create Account'; return; }
     localStorage.setItem('vibeloopUser',JSON.stringify(data));
-    alert('Account created ✅');
-    location.href='home.html';
+    alert('Account created ✅'); location.href='home.html';
   }catch(e){ alert('Network error: '+e.message); document.getElementById('btn').textContent='Create Account'; }
 }
 </script></body></html>
