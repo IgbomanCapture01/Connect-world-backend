@@ -1,12 +1,84 @@
-<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reels - VibeLoop</title>
-<style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:Arial;background:#000;padding-bottom:70px;color:#fff}.top{padding:12px;text-align:center;font-weight:800;font-size:20px}.reel{position:relative;height:calc(100vh - 120px);margin:10px;border-radius:12px;overflow:hidden;background:#111}.reel video,.reel img{width:100%;height:100%;object-fit:cover}.reel-info{position:absolute;bottom:12px;left:12px;right:70px}.reel-actions{position:absolute;right:10px;bottom:80px;display:flex;flex-direction:column;gap:14px;align-items:center}.act{display:flex;flex-direction:column;align-items:center;font-size:12px}.act button{background:#222;color:#fff;border:none;width:44px;height:44px;border-radius:50%;font-size:20px}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#000;display:flex;justify-content:space-around;align-items:center;padding:8px 2px 12px;z-index:50;border-top:1px solid #222}.nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:#fff;font-size:18px;flex:1}.nav-item small{font-size:9px;font-weight:600}.nav-center{width:44px;height:32px;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:#000;text-decoration:none;box-shadow:-3px 0 0 #25f4ee,3px 0 0 #fe2c55;flex-shrink:0;margin:0 2px}
-</style></head><body>
-<div class="top">Reels 🎬</div><div id="reelsList"></div>
-<div class="nav"><a href="home.html" class="nav-item"><span>⌂</span><small>Home</small></a><a href="explore.html" class="nav-item"><span>🔍</span><small>Explore</small></a><a href="friends.html" class="nav-item"><span>👥</span><small>Friends</small></a><a href="create.html" class="nav-center"><span>+</span></a><a href="reels.html" class="nav-item"><span>🎬</span><small>Reels</small></a><a href="messages.html" class="nav-item"><span>💬</span><small>Inbox</small></a><a href="profile.html" class="nav-item"><span>👤</span><small>Profile</small></a></div>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Reels - VibeLoop</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; max-width: 100%; margin: 0; overflow-x: hidden; }
+  body { font-family: Arial, sans-serif; background: #000; padding-bottom: 76px; color: #fff; min-height: 100vh; }
+
+  .head { padding: 14px; text-align: center; font-size: 22px; font-weight: 800; }
+  .reel { position: relative; height: 78vh; margin: 10px; border-radius: 16px; overflow: hidden; background: #111; }
+  .reel video, .reel img { width: 100%; height: 100%; object-fit: cover; }
+  .reel .info { position: absolute; bottom: 0; left: 0; right: 0; padding: 14px; background: linear-gradient(transparent, rgba(0,0,0,.8)); }
+  .reel .side { position: absolute; right: 10px; bottom: 80px; display: flex; flex-direction: column; gap: 14px; text-align: center; }
+  .reel .side button { background: rgba(0,0,0,.5); border: none; color: #fff; width: 48px; height: 48px; border-radius: 50%; font-size: 20px; }
+  .reel .side small { display: block; font-size: 12px; }
+
+  .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #000; display: flex; justify-content: space-around; align-items: center; padding: 10px 2px 14px; z-index: 50; }
+  .nav-item { display: flex; flex-direction: column; align-items: center; gap: 2px; text-decoration: none; color: #fff; font-size: 20px; flex: 1; }
+  .nav-item small { font-size: 10px; font-weight: 600; }
+  .nav-center { width: 48px; height: 36px; background: #fff; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 700; color: #000; text-decoration: none; box-shadow: -3px 0 0 #25f4ee, 3px 0 0 #fe2c55; flex-shrink: 0; margin: 0 2px; }
+</style>
+</head>
+<body>
+
+<div class="head">Reels 🎬</div>
+<div id="list"></div>
+
+<div class="nav">
+  <a href="home.html" class="nav-item"><span>⌂</span><small>Home</small></a>
+  <a href="explore.html" class="nav-item"><span>🔍</span><small>Explore</small></a>
+  <a href="friends.html" class="nav-item"><span>👥</span><small>Friends</small></a>
+  <a href="create.html" class="nav-center"><span>+</span></a>
+  <a href="reels.html" class="nav-item"><span>🎬</span><small>Reels</small></a>
+  <a href="messages.html" class="nav-item"><span>💬</span><small>Inbox</small></a>
+  <a href="profile.html" class="nav-item"><span>👤</span><small>Profile</small></a>
+</div>
+
 <script>
-async function loadReels(){const r=await fetch('/posts');const posts=await r.json();const ur=await fetch('/users');const users=await ur.json();const map={};users.forEach(u=>map[u.username]=u);const videos=posts.filter(p=>(p.media||'').includes('.mp4')||(p.media||'').includes('video'));const list=videos.length?videos:posts;document.getElementById('reelsList').innerHTML=list.map(p=>{const pic=map[p.username]?.profilePic||'https://via.placeholder.com/40';const isV=(p.media||'').includes('.mp4')||(p.media||'').includes('video');const media=isV?`<video src="${p.media}" controls loop playsinline></video>`:`<img src="${p.media||p.image}">`;return `<div class="reel">${media}<div class="reel-actions"><img src="${pic}" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #fff"><div class="act"><button onclick="likePost('${p._id}')">🤍</button><span>${p.likes||0}</span></div><div class="act"><button onclick="commentPost('${p._id}')">💬</button><span>${(p.comments||[]).length}</span></div><div class="act"><button>🔖</button><span>${p.saves||0}</span></div><div class="act"><button>↗️</button><span>Share</span></div></div><div class="reel-info"><b>@${p.username}</b><p>${p.caption||''}</p></div></div>`;}).join('')||'<p style="text-align:center;padding:40px">No reels yet</p>';}
-async function likePost(id){const me=JSON.parse(localStorage.getItem('vibeloopUser')||'null');if(!me)return location.href='login.html';await fetch('/posts/'+id+'/like',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:me.username})});loadReels();}
-async function commentPost(id){const me=JSON.parse(localStorage.getItem('vibeloopUser')||'null');const t=prompt('Comment:');if(!t)return;await fetch('/posts/'+id+'/comment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:me.username,text:t})});loadReels();}
-loadReels();
-</script></body></html>
+function isVideo(m) {
+  return (m || '').includes('.mp4') || (m || '').includes('video') || (m || '').includes('.mov') || (m || '').includes('.webm');
+}
+
+async function load() {
+  const r = await fetch('/posts');
+  const all = await r.json();
+  const videos = all.filter(p => isVideo(p.media || p.image));
+  document.getElementById('list').innerHTML = videos.map(p => `
+    <div class="reel">
+      <video src="${p.media}" controls playsinline loop></video>
+      <div class="side">
+        <button onclick="like('${p._id}')">❤️</button><small>${p.likes || 0}</small>
+        <button onclick="comment('${p._id}')">💬</button><small>${(p.comments || []).length}</small>
+        <button onclick="share('${p._id}')">↗️</button>
+      </div>
+      <div class="info"><b>@${p.username}</b><br>${p.caption || ''}</div>
+    </div>
+  `).join('') || '<p style="text-align:center;padding:40px">No videos yet.<br>Post a VIDEO from Create to see it here.<br>Photos will NOT show in Reels.</p>';
+}
+
+async function like(id) {
+  const me = JSON.parse(localStorage.getItem('vibeloopUser') || 'null');
+  if (!me) return location.href = 'login.html';
+  await fetch('/posts/' + id + '/like', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: me.username }) });
+  load();
+}
+async function comment(id) {
+  const me = JSON.parse(localStorage.getItem('vibeloopUser') || 'null');
+  if (!me) return location.href = 'login.html';
+  const t = prompt('Comment:');
+  if (!t) return;
+  await fetch('/posts/' + id + '/comment', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: me.username, text: t }) });
+  load();
+}
+async function share(id) {
+  await fetch('/posts/' + id + '/share', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) });
+  alert('Shared ✅');
+}
+load();
+</script>
+</body>
+</html>
