@@ -1,7 +1,99 @@
-<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Explore - VibeLoop</title>
-<style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:Arial;background:#fff;padding-bottom:70px}.head{padding:14px;text-align:center;font-weight:800;font-size:20px;border-bottom:1px solid #eee}.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px}.grid img{width:100%;aspect-ratio:1;object-fit:cover}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#000;display:flex;justify-content:space-around;align-items:center;padding:8px 2px 12px;z-index:50}.nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:#fff;font-size:18px;flex:1}.nav-item small{font-size:9px;font-weight:600}.nav-center{width:44px;height:32px;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:#000;text-decoration:none;box-shadow:-3px 0 0 #25f4ee,3px 0 0 #fe2c55;flex-shrink:0;margin:0 2px}
-</style></head><body>
-<div class="head">Explore</div><div class="grid" id="grid"></div>
-<div class="nav"><a href="home.html" class="nav-item"><span>⌂</span><small>Home</small></a><a href="explore.html" class="nav-item"><span>🔍</span><small>Explore</small></a><a href="friends.html" class="nav-item"><span>👥</span><small>Friends</small></a><a href="create.html" class="nav-center"><span>+</span></a><a href="reels.html" class="nav-item"><span>🎬</span><small>Reels</small></a><a href="messages.html" class="nav-item"><span>💬</span><small>Inbox</small></a><a href="profile.html" class="nav-item"><span>👤</span><small>Profile</small></a></div>
-<script>async function load(){const r=await fetch('/posts');const p=await r.json();document.getElementById('grid').innerHTML=p.map(x=>`<img src="${x.media||x.image}" onclick="location.href='home.html'">`).join('')||'<p style="grid-column:1/4;text-align:center;padding:30px">No posts yet</p>';}load();</script></body></html>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Explore - VibeLoop</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; max-width: 100%; margin: 0; overflow-x: hidden; }
+  body { font-family: Arial, sans-serif; background: #fff; padding-bottom: 76px; min-height: 100vh; }
+
+  .head { padding: 12px 14px; position: sticky; top: 0; background: #fff; z-index: 20; }
+  .head h2 { text-align: center; font-size: 22px; margin-bottom: 10px; }
+  .search { display: flex; gap: 8px; background: #f1f1f1; border-radius: 12px; padding: 10px 12px; }
+  .search input { border: none; background: none; outline: none; width: 100%; font-size: 15px; }
+
+  .cats { display: flex; gap: 8px; overflow-x: auto; padding: 10px 14px; white-space: nowrap; }
+  .cats button { border: 1px solid #ddd; background: #fff; padding: 7px 14px; border-radius: 20px; font-size: 13px; white-space: nowrap; }
+  .cats button.on { background: #000; color: #fff; border-color: #000; }
+
+  .grid { columns: 2; column-gap: 3px; padding: 0 3px; }
+  .grid .item { break-inside: avoid; margin-bottom: 3px; position: relative; border-radius: 10px; overflow: hidden; }
+  .grid .item img, .grid .item video { width: 100%; display: block; border-radius: 10px; }
+  .grid .item .meta {
+    position: absolute; bottom: 0; left: 0; right: 0; padding: 20px 8px 8px;
+    background: linear-gradient(transparent, rgba(0,0,0,.7)); color: #fff; font-size: 12px;
+  }
+  .grid .item .meta b { display: block; }
+
+  .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #000; display: flex; justify-content: space-around; align-items: center; padding: 10px 2px 14px; z-index: 50; }
+  .nav-item { display: flex; flex-direction: column; align-items: center; gap: 2px; text-decoration: none; color: #fff; font-size: 20px; flex: 1; }
+  .nav-item small { font-size: 10px; font-weight: 600; }
+  .nav-center { width: 48px; height: 36px; background: #fff; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 700; color: #000; text-decoration: none; box-shadow: -3px 0 0 #25f4ee, 3px 0 0 #fe2c55; flex-shrink: 0; margin: 0 2px; }
+</style>
+</head>
+<body>
+
+<div class="head">
+  <h2>Explore</h2>
+  <div class="search"><span>🔍</span><input id="q" placeholder="Search people, posts..." oninput="render()"></div>
+</div>
+
+<div class="cats">
+  <button class="on" onclick="setCat('All', this)">All</button>
+  <button onclick="setCat('Photo', this)">📸 Photos</button>
+  <button onclick="setCat('Video', this)">🎬 Videos</button>
+  <button onclick="setCat('People', this)">👥 People</button>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="nav">
+  <a href="home.html" class="nav-item"><span>⌂</span><small>Home</small></a>
+  <a href="explore.html" class="nav-item"><span>🔍</span><small>Explore</small></a>
+  <a href="friends.html" class="nav-item"><span>👥</span><small>Friends</small></a>
+  <a href="create.html" class="nav-center"><span>+</span></a>
+  <a href="reels.html" class="nav-item"><span>🎬</span><small>Reels</small></a>
+  <a href="messages.html" class="nav-item"><span>💬</span><small>Inbox</small></a>
+  <a href="profile.html" class="nav-item"><span>👤</span><small>Profile</small></a>
+</div>
+
+<script>
+let ALL = [], CAT = 'All';
+
+function isVideo(m) {
+  return (m || '').includes('.mp4') || (m || '').includes('video') || (m || '').includes('.mov') || (m || '').includes('.webm');
+}
+
+function setCat(c, el) {
+  CAT = c;
+  document.querySelectorAll('.cats button').forEach(b => b.classList.remove('on'));
+  el.classList.add('on');
+  render();
+}
+
+async function load() {
+  const r = await fetch('/posts');
+  ALL = await r.json();
+  render();
+}
+
+function render() {
+  const q = (document.getElementById('q').value || '').toLowerCase();
+  let list = ALL.filter(p => {
+    if (CAT === 'Photo' && isVideo(p.media || p.image)) return false;
+    if (CAT === 'Video' && !isVideo(p.media || p.image)) return false;
+    if (q && !((p.username || '').toLowerCase().includes(q) || (p.caption || '').toLowerCase().includes(q))) return false;
+    return true;
+  });
+  document.getElementById('grid').innerHTML = list.map(p => {
+    const m = p.media || p.image || '';
+    const media = isVideo(m) ? \`<video src="\${m}" muted playsinline></video>\` : \`<img src="\${m}">\`;
+    return \`<div class="item" onclick="location.href='home.html'">\${media}<div class="meta"><b>@\${p.username}</b><span>\${p.caption || ''} • ❤️ \${p.likes || 0}</span></div></div>\`;
+  }).join('') || '<p style="text-align:center;padding:30px">No posts yet</p>';
+}
+load();
+</script>
+</body>
+</html>
