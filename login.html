@@ -7,16 +7,14 @@
 <div class="link">No account? <a href="signup.html">Create Account</a></div>
 <script>
 async function login(){
-  const email=document.getElementById('email').value.trim();
-  const password=document.getElementById('password').value;
+  const email=document.getElementById('email').value.trim(); const password=document.getElementById('password').value;
   if(!email||!password){ alert('Enter email and password'); return; }
   document.getElementById('btn').textContent='Logging in...';
   try{
     const res=await fetch('/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});
     const data=await res.json();
     if(!res.ok){ alert(data.message||'Login failed'); document.getElementById('btn').textContent='Login'; return; }
-    localStorage.setItem('vibeloopUser',JSON.stringify(data));
-    location.href='home.html';
+    localStorage.setItem('vibeloopUser',JSON.stringify(data)); location.href='home.html';
   }catch(e){ alert('Network error: '+e.message); document.getElementById('btn').textContent='Login'; }
 }
 </script></body></html>
