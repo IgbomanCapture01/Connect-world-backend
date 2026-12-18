@@ -1,13 +1,152 @@
-<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Profile - VibeLoop</title>
-<style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:Arial;background:#f0f0f0;padding-bottom:70px}.cover{width:100%;height:180px;object-fit:cover;background:#ddd}.pwrap{padding:0 14px;margin-top:-40px}.ppic{width:90px;height:90px;border-radius:50%;object-fit:cover;border:4px solid #fff}.card{background:#fff;padding:14px;border-radius:12px;margin-top:10px}.stats{display:flex;justify-content:space-around;margin:12px 0;text-align:center}.btn{width:100%;padding:10px;border:none;border-radius:8px;background:#0095f6;color:#fff;font-weight:700;cursor:pointer}.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;margin-top:10px}.grid img{width:100%;aspect-ratio:1;object-fit:cover}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#000;display:flex;justify-content:space-around;align-items:center;padding:8px 2px 12px;z-index:50}.nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:#fff;font-size:18px;flex:1}.nav-item small{font-size:9px;font-weight:600}.nav-center{width:44px;height:32px;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:#000;text-decoration:none;box-shadow:-3px 0 0 #25f4ee,3px 0 0 #fe2c55;flex-shrink:0;margin:0 2px}
-</style></head><body>
-<img id="coverPic" class="cover" src="https://via.placeholder.com/800x180">
-<div class="pwrap"><img id="profilePic" class="ppic" src="https://via.placeholder.com/90"><div class="card"><h2 id="profileName">Loading...</h2><p id="profileUsername" style="color:#666">@...</p><p id="profileBio" style="margin:8px 0"></p><div class="stats"><div><b id="postsCount">0</b><br><small>Posts</small></div><div><b id="followersCount">0</b><br><small>Followers</small></div><div><b id="followingCount">0</b><br><small>Following</small></div></div><button class="btn" onclick="editProfile()">Edit Profile</button><button class="btn" style="background:#eee;color:#000;margin-top:8px" onclick="logout()">Logout</button></div><div class="grid" id="postsGrid"></div></div>
-<div class="nav"><a href="home.html" class="nav-item"><span>⌂</span><small>Home</small></a><a href="explore.html" class="nav-item"><span>🔍</span><small>Explore</small></a><a href="friends.html" class="nav-item"><span>👥</span><small>Friends</small></a><a href="create.html" class="nav-center"><span>+</span></a><a href="reels.html" class="nav-item"><span>🎬</span><small>Reels</small></a><a href="messages.html" class="nav-item"><span>💬</span><small>Inbox</small></a><a href="profile.html" class="nav-item"><span>👤</span><small>Profile</small></a></div>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Profile - VibeLoop</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; max-width: 100%; margin: 0; overflow-x: hidden; }
+  body { font-family: Arial, sans-serif; background: #fff; padding-bottom: 76px; min-height: 100vh; }
+
+  .cover-wrap { position: relative; }
+  .cover { width: 100%; height: 200px; object-fit: cover; background: #ddd; display: block; }
+  .cover-btn { position: absolute; right: 10px; bottom: 10px; background: rgba(0,0,0,.6); color: #fff; border: none; padding: 7px 12px; border-radius: 20px; font-size: 12px; }
+
+  .pwrap { padding: 0 14px; margin-top: -45px; }
+  .ppic-wrap { position: relative; width: 95px; }
+  .ppic { width: 95px; height: 95px; border-radius: 50%; object-fit: cover; border: 4px solid #fff; background: #eee; }
+  .cam {
+    position: absolute; right: 0; bottom: 4px; width: 28px; height: 28px;
+    background: #0095f6; color: #fff; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    border: 2px solid #fff; font-size: 14px;
+  }
+
+  .name-row { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+  .name-row h2 { font-size: 20px; }
+  .edit-btn { padding: 7px 16px; border: 1px solid #ddd; background: #fff; border-radius: 20px; font-weight: 700; }
+  .bio { margin: 8px 0; color: #333; font-size: 14px; }
+  .stats { display: flex; gap: 20px; margin: 12px 0; }
+  .stats b { display: block; font-size: 16px; }
+
+  .tabs { display: flex; border-top: 1px solid #eee; border-bottom: 1px solid #eee; }
+  .tabs div { flex: 1; text-align: center; padding: 12px; font-size: 22px; }
+  .tabs div.on { border-bottom: 3px solid #000; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2px; }
+  .grid img, .grid video { width: 100%; aspect-ratio: 1; object-fit: cover; }
+
+  .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #000; display: flex; justify-content: space-around; align-items: center; padding: 10px 2px 14px; z-index: 50; }
+  .nav-item { display: flex; flex-direction: column; align-items: center; gap: 2px; text-decoration: none; color: #fff; font-size: 20px; flex: 1; }
+  .nav-item small { font-size: 10px; font-weight: 600; }
+  .nav-center { width: 48px; height: 36px; background: #fff; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 700; color: #000; text-decoration: none; box-shadow: -3px 0 0 #25f4ee, 3px 0 0 #fe2c55; flex-shrink: 0; margin: 0 2px; }
+</style>
+</head>
+<body>
+
+<div class="cover-wrap">
+  <img id="coverPic" class="cover" src="https://via.placeholder.com/800x200">
+  <button class="cover-btn" onclick="document.getElementById('coverFile').click()">📷 Change Cover</button>
+</div>
+
+<input type="file" id="coverFile" accept="image/*" style="display:none" onchange="uploadPic('coverPic', this)">
+<input type="file" id="avatarFile" accept="image/*" style="display:none" onchange="uploadPic('profilePic', this)">
+
+<div class="pwrap">
+  <div class="ppic-wrap">
+    <img id="profilePic" class="ppic" src="https://via.placeholder.com/95">
+    <div class="cam" onclick="document.getElementById('avatarFile').click()">📷</div>
+  </div>
+
+  <div class="name-row">
+    <h2 id="profileName">Loading...</h2>
+    <button class="edit-btn" onclick="editProfile()">Edit Profile</button>
+  </div>
+
+  <p id="profileUsername" style="color:#666;font-size:13px">@...</p>
+  <p id="profileBio" class="bio"></p>
+
+  <div class="stats">
+    <div><b id="postsCount">0</b><small>Posts</small></div>
+    <div><b id="followersCount">0</b><small>Followers</small></div>
+    <div><b id="followingCount">0</b><small>Following</small></div>
+  </div>
+
+  <button onclick="logout()" style="width:100%;padding:10px;border:1px solid #ddd;background:#fff;border-radius:10px;margin-bottom:10px">Logout</button>
+</div>
+
+<div class="tabs"><div class="on">▦</div><div>🎬</div><div>🔖</div></div>
+<div class="grid" id="postsGrid"></div>
+
+<div class="nav">
+  <a href="home.html" class="nav-item"><span>⌂</span><small>Home</small></a>
+  <a href="explore.html" class="nav-item"><span>🔍</span><small>Explore</small></a>
+  <a href="friends.html" class="nav-item"><span>👥</span><small>Friends</small></a>
+  <a href="create.html" class="nav-center"><span>+</span></a>
+  <a href="reels.html" class="nav-item"><span>🎬</span><small>Reels</small></a>
+  <a href="messages.html" class="nav-item"><span>💬</span><small>Inbox</small></a>
+  <a href="profile.html" class="nav-item"><span>👤</span><small>Profile</small></a>
+</div>
+
 <script>
-async function loadProfile(){const user=JSON.parse(localStorage.getItem('vibeloopUser')||'null');if(!user){document.getElementById('profileName').textContent='Not logged in';return;}try{const res=await fetch('/user/'+user.username);const d=await res.json();if(!res.ok)throw new Error(d.message);document.getElementById('profileName').textContent=d.fullName||d.username;document.getElementById('profileUsername').textContent='@'+d.username;document.getElementById('profileBio').textContent=d.bio||'';if(d.profilePic)document.getElementById('profilePic').src=d.profilePic;if(d.coverPic)document.getElementById('coverPic').src=d.coverPic;document.getElementById('followersCount').textContent=(d.followers||[]).length;document.getElementById('followingCount').textContent=(d.following||[]).length;document.getElementById('postsCount').textContent=(d.posts||[]).length;document.getElementById('postsGrid').innerHTML=(d.posts||[]).map(p=>`<img src="${p.media||p.image}">`).join('')||'<p style="grid-column:1/4;text-align:center;padding:20px">No posts yet</p>';}catch(e){document.getElementById('profileName').textContent=user.fullName||user.username;document.getElementById('profileUsername').textContent='@'+user.username;if(user.profilePic)document.getElementById('profilePic').src=user.profilePic;}}
-function editProfile(){const bio=prompt('New bio:',document.getElementById('profileBio').textContent);const name=prompt('Full name:',document.getElementById('profileName').textContent);const u=JSON.parse(localStorage.getItem('vibeloopUser'));fetch('/update-profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u.username,fullName:name,bio})}).then(r=>r.json()).then(d=>{localStorage.setItem('vibeloopUser',JSON.stringify(d));loadProfile();});}
-function logout(){localStorage.removeItem('vibeloopUser');location.href='login.html';}
+async function loadProfile() {
+  const user = JSON.parse(localStorage.getItem('vibeloopUser') || 'null');
+  if (!user) { document.getElementById('profileName').textContent = 'Not logged in'; return; }
+  try {
+    const res = await fetch('/user/' + user.username);
+    const d = await res.json();
+    document.getElementById('profileName').textContent = d.fullName || d.username;
+    document.getElementById('profileUsername').textContent = '@' + d.username;
+    document.getElementById('profileBio').textContent = d.bio || '';
+    if (d.profilePic) document.getElementById('profilePic').src = d.profilePic;
+    if (d.coverPic) document.getElementById('coverPic').src = d.coverPic;
+    document.getElementById('followersCount').textContent = (d.followers || []).length;
+    document.getElementById('followingCount').textContent = (d.following || []).length;
+    document.getElementById('postsCount').textContent = (d.posts || []).length;
+    document.getElementById('postsGrid').innerHTML = (d.posts || []).map(p => {
+      const m = p.media || p.image;
+      return (m || '').includes('.mp4') ? `<video src="${m}"></video>` : `<img src="${m}">`;
+    }).join('') || '<p style="grid-column:1/4;text-align:center;padding:20px">No posts yet</p>';
+  } catch(e) { console.log(e); }
+}
+
+async function uploadPic(field, input) {
+  const f = input.files[0];
+  if (!f) return;
+  const u = JSON.parse(localStorage.getItem('vibeloopUser'));
+  try {
+    const fd = new FormData();
+    fd.append('file', f);
+    const up = await fetch('/upload', { method: 'POST', body: fd });
+    const d = await up.json();
+    const url = d.url || d.secure_url;
+    if (!url) throw new Error('Upload failed');
+    const body = { username: u.username };
+    body[field] = url;
+    const res = await fetch('/update-profile', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const saved = await res.json();
+    localStorage.setItem('vibeloopUser', JSON.stringify(saved));
+    alert(field === 'coverPic' ? 'Cover updated ✅' : 'Profile photo updated ✅');
+    loadProfile();
+  } catch(err) { alert(err.message); }
+}
+
+function editProfile() {
+  const u = JSON.parse(localStorage.getItem('vibeloopUser'));
+  const bio = prompt('New bio:', document.getElementById('profileBio').textContent);
+  const name = prompt('Full name:', document.getElementById('profileName').textContent);
+  fetch('/update-profile', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: u.username, fullName: name, bio }) })
+    .then(r => r.json())
+    .then(d => { localStorage.setItem('vibeloopUser', JSON.stringify(d)); loadProfile(); });
+}
+
+function logout() {
+  localStorage.removeItem('vibeloopUser');
+  location.href = 'login.html';
+}
+
 loadProfile();
-</script></body></html>
+</script>
+</body>
+</html>
