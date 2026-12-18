@@ -1,50 +1,7 @@
-<!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Explore - VibeLoop</title>
-<style>
-body{margin:0;font-family:Arial;background:#fff;padding-bottom:80px}
-.top{position:sticky;top:0;background:#fff;padding:12px;z-index:10;border-bottom:1px solid #eee}
-.search{background:#eee;border-radius:12px;padding:10px 12px;display:flex;gap:8px}
-.search input{flex:1;border:none;background:transparent;outline:none;font-size:15px}
-.tabs{display:flex;gap:8px;padding:12px;overflow-x:auto}
-.tabs button{padding:8px 16px;border:1px solid #ddd;border-radius:20px;background:#fff;cursor:pointer;white-space:nowrap}
-.tabs button.active{background:#111;color:#fff}
-.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px}
-.gridItem{aspect-ratio:1;background:#eee;position:relative;overflow:hidden;cursor:pointer}
-.gridItem img,.gridItem video{width:100%;height:100%;object-fit:cover;display:block}
-.gridItem .badge{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:2px 6px;border-radius:10px}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#000;display:flex;justify-content:space-around;align-items:center;padding:8px 2px 12px;z-index:20}
-.nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:#fff;font-size:20px;flex:1}
-.nav-item small{font-size:10px;font-weight:600}
-.nav-center{width:48px;height:34px;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:#000;text-decoration:none;box-shadow:-3px 0 0 #25f4ee,3px 0 0 #fe2c55;flex-shrink:0;margin:0 4px}
-.viewer{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;z-index:100;display:none;align-items:center;justify-content:center;flex-direction:column}
-.viewer.open{display:flex}
-.viewer img,.viewer video{max-width:100%;max-height:70vh;object-fit:contain}
-.viewer .info{color:#fff;padding:14px;text-align:left;width:100%;box-sizing:border-box}
-</style></head>
-<body>
-<div class="top"><div class="search">🔍 <input id="searchInput" placeholder="Search posts, users..." oninput="render()"></div></div>
-<div class="tabs"><button class="active" onclick="setFilter('all',this)">All</button><button onclick="setFilter('photo',this)">Photos</button><button onclick="setFilter('video',this)">Videos</button></div>
-<div class="grid" id="grid"></div>
-<div class="viewer" id="viewer"><span style="position:absolute;top:14px;right:16px;color:#fff;font-size:26px;cursor:pointer" onclick="closeViewer()">✕</span><div id="viewerMedia"></div><div class="info" id="viewerInfo"></div></div>
-<div class="nav"><a href="home.html" class="nav-item"><span>⌂</span><small>Home</small></a><a href="explore.html" class="nav-item"><span>🔍</span><small>Explore</small></a><a href="friends.html" class="nav-item"><span>👥</span><small>Friends</small></a><a href="create.html" class="nav-center"><span>+</span></a><a href="messages.html" class="nav-item"><span>💬</span><small>Inbox</small></a><a href="profile.html" class="nav-item"><span>👤</span><small>Profile</small></a></div>
-<script>
-const API='https://connect-world-backend-production-f81c3ab2.up.railway.app';
-let user=JSON.parse(localStorage.getItem('vibeloop_user')||'null'); if(!user) location.href='login.html';
-let allPosts=[], filter='all';
-async function load(){ const r=await fetch(API+'/posts'); allPosts=await r.json(); render(); }
-function render(){
-  const q=(document.getElementById('searchInput').value||'').toLowerCase();
-  let list=allPosts.filter(p=>{ const m=p.media||p.image||''; if(filter==='photo' && (m.includes('.mp4')||m.includes('video'))) return false; if(filter==='video' && !(m.includes('.mp4')||m.includes('video'))) return false; return !q || (p.caption||'').toLowerCase().includes(q) || (p.username||'').toLowerCase().includes(q); });
-  if(!list.length){ document.getElementById('grid').innerHTML='<p style="grid-column:1/-1;text-align:center;color:#888;padding:40px">No posts found</p>'; return; }
-  document.getElementById('grid').innerHTML=list.map((p,i)=>{ const m=p.media||p.image||''; const isVideo=m.includes('.mp4')||m.includes('video'); return `<div class="gridItem" onclick="openPost(${allPosts.indexOf(p)})">${isVideo?`<video src="${m}" muted></video>`:`<img src="${m||'https://via.placeholder.com/300'}">`}${isVideo?`<span class="badge">🎬</span>`:''}</div>`; }).join('');
-}
-function setFilter(f,btn){ filter=f; document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); render(); }
-function openPost(i){
-  const p=allPosts[i]; const m=p.media||p.image||'';
-  document.getElementById('viewerMedia').innerHTML = (m.includes('.mp4')||m.includes('video')) ? `<video src="${m}" controls autoplay style="width:100%"></video>` : `<img src="${m}">`;
-  document.getElementById('viewerInfo').innerHTML=`<b>@${p.username}</b><br>${p.caption||''}<br><br>❤️ ${p.likes||0} &nbsp; 💬 ${(p.comments||[]).length}`;
-  document.getElementById('viewer').classList.add('open');
-}
-function closeViewer(){ document.getElementById('viewer').classList.remove('open'); const v=document.querySelector('#viewer video'); if(v) v.pause(); }
-load();
-</script></body></html>
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Explore - VibeLoop</title>
+<style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:Arial;background:#fff;padding-bottom:70px}.head{padding:14px;text-align:center;font-weight:800;font-size:20px;border-bottom:1px solid #eee}.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px}.grid img,.grid video{width:100%;aspect-ratio:1;object-fit:cover}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#000;display:flex;justify-content:space-around;align-items:center;padding:8px 2px 12px;z-index:50}.nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:#fff;font-size:18px;flex:1}.nav-item small{font-size:9px;font-weight:600}.nav-center{width:44px;height:32px;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:#000;text-decoration:none;box-shadow:-3px 0 0 #25f4ee,3px 0 0 #fe2c55;flex-shrink:0;margin:0 2px}
+</style></head><body>
+<div class="head">Explore</div><div class="grid" id="grid"></div>
+<div class="nav"><a href="home.html" class="nav-item"><span>⌂</span><small>Home</small></a><a href="explore.html" class="nav-item"><span>🔍</span><small>Explore</small></a><a href="friends.html" class="nav-item"><span>👥</span><small>Friends</small></a><a href="create.html" class="nav-center"><span>+</span></a><a href="reels.html" class="nav-item"><span>🎬</span><small>Reels</small></a><a href="messages.html" class="nav-item"><span>💬</span><small>Inbox</small></a><a href="profile.html" class="nav-item"><span>👤</span><small>Profile</small></a></div>
+<script>async function load(){const r=await fetch('/posts');const p=await r.json();document.getElementById('grid').innerHTML=p.map(x=>`<img src="${x.media||x.image}" onclick="location.href='home.html'">`).join('')||'<p style="grid-column:1/4;text-align:center;padding:30px">No posts yet</p>';}load();</script></body></html>
